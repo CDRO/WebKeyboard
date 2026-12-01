@@ -30,11 +30,35 @@
             background: var(--subpanel); padding: 8px 14px; border-radius: 8px;
             border: 1px solid #3a3a48;
         }
-        .control-group { display: flex; align-items: center; gap: 6px; }
-        #sound-select[multiple] { padding: 2px; min-width: 170px; overflow-y: auto; }
-        #sound-select option { padding: 2px 6px; border-radius: 3px; }
-        #sound-select option:checked { background: var(--accent) linear-gradient(0deg, var(--accent), var(--accent)); color: #000; }
-        .sound-count { font-size: 0.75rem; color: var(--accent); max-width: 150px; line-height: 1.3; }
+        .control-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        #clef-upper, #clef-lower { max-width: 175px; }
+        /* Sound-Leiste: Instrumente als Schalter, gruppiert */
+        .soundbar {
+            display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between;
+            background: var(--subpanel); padding: 8px 14px; border-radius: 8px; border: 1px solid #3a3a48;
+        }
+        .sound-groups { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+        .sound-group { display: flex; align-items: center; gap: 5px; }
+        .sound-group-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: #9a9aac; margin-right: 2px; }
+        .chip {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: transparent; color: #d6d6e0; border: 1px solid #4a4a5a;
+            padding: 5px 11px; border-radius: 999px; font-size: 0.82rem; user-select: none;
+            transition: background 0.12s, border-color 0.12s, color 0.12s;
+        }
+        .chip:hover { background: #34343f; border-color: #6a6a7c; }
+        .chip .dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #77778a; }
+        .chip.on { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+        .chip.on .dot { background: #000; border-color: #000; }
+        .chip.on:hover { background: #3db8df; }
+        .chip.denied { animation: shake 0.25s; }
+        @keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+        .soundbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .soundbar-hint { font-size: 0.72rem; color: #8a8a9c; }
+        .segmented { display: inline-flex; align-items: center; border: 1px solid #4a4a5a; border-radius: 6px; overflow: hidden; }
+        .segmented .seg-label { font-size: 0.75rem; color: #9a9aac; padding: 0 8px; }
+        .segmented button { border: none; border-left: 1px solid #4a4a5a; border-radius: 0; background: transparent; padding: 5px 10px; }
+        .segmented button.on { background: var(--accent); color: #000; font-weight: 600; }
         .divider { width: 1px; height: 24px; background: #444; margin: 0 4px; }
         button, select, input[type="number"] {
             background: #3a3a48; color: white; border: 1px solid #555;
@@ -92,29 +116,6 @@
 <header>
     <h1>🎹 Web-Keyboard Studio</h1>
     <div class="control-group">
-        <label for="sound-select">Sounds:</label>
-        <select id="sound-select" multiple size="3" title="Klick = Sound an/aus. Mehrere Sounds werden gleichzeitig gespielt.">
-            <option value="piano" selected>Grand Piano</option>
-            <option value="epiano">E-Piano (Rhodes)</option>
-            <option value="synth">Retro Synth</option>
-            <option value="organ">Kirchenorgel</option>
-            <option value="glockenspiel">Glockenspiel</option>
-            <option value="fmbell">Synth-Glocke (FM)</option>
-            <option value="marimba">Marimba</option>
-            <option value="guitar">Akustikgitarre</option>
-            <option value="strings">Streicher</option>
-        </select>
-        <span id="sound-count" class="sound-count"></span>
-    </div>
-    <div class="control-group">
-        <label>Klang-Oktave:</label>
-        <select id="octave-select" title="Klang höher spielen (Notenbild bleibt gleich)">
-            <option value="0">Normal</option>
-            <option value="1">+1 Oktave</option>
-            <option value="2">+2 Oktaven</option>
-        </select>
-    </div>
-    <div class="control-group">
         <label>Notensystem:</label>
         <select id="staff-mode" title="Ein oder zwei Notensysteme">
             <option value="grand">Klaviersystem (2)</option>
@@ -157,6 +158,19 @@
         <button id="export-audio-btn" class="primary">⬇ WAV Export</button>
     </div>
 </header>
+
+<section class="soundbar" aria-label="Sounds">
+    <div id="sound-chips" class="sound-groups"></div>
+    <div class="soundbar-right">
+        <div class="segmented" id="octave-seg" role="radiogroup" aria-label="Klang-Oktave" title="Klang höher spielen – das Notenbild bleibt gleich">
+            <span class="seg-label">Klang</span>
+            <button type="button" data-oct="0" role="radio">Normal</button>
+            <button type="button" data-oct="1" role="radio">+1 Okt.</button>
+            <button type="button" data-oct="2" role="radio">+2 Okt.</button>
+        </div>
+        <span class="soundbar-hint">Klick = zu-/abschalten · Doppelklick = nur dieser</span>
+    </div>
+</section>
 
 <div class="toolbar">
     <div class="control-group">
@@ -285,10 +299,23 @@ function getTicksPerMeasure() {
 /**
  * 2. AUDIO ENGINE (Web Audio API)
  */
-// Mehrfachauswahl: alle markierten Sounds werden übereinander gelegt (Layering)
+// Instrumente: alle eingeschalteten Sounds werden übereinander gelegt (Layering)
+const SOUNDS = [
+    { id: 'piano',        label: 'Piano',         group: 'Tasten' },
+    { id: 'epiano',       label: 'E-Piano',       group: 'Tasten' },
+    { id: 'organ',        label: 'Orgel',         group: 'Tasten' },
+    { id: 'glockenspiel', label: 'Glockenspiel',  group: 'Mallets' },
+    { id: 'marimba',      label: 'Marimba',       group: 'Mallets' },
+    { id: 'synth',        label: 'Retro Synth',   group: 'Synth' },
+    { id: 'fmbell',       label: 'Synth-Glocke',  group: 'Synth' },
+    { id: 'guitar',       label: 'Gitarre',       group: 'Saiten' },
+    { id: 'strings',      label: 'Streicher',     group: 'Saiten' },
+];
+let activeSounds = ['piano'];
+let soundOctave = 0; // Klang-Oktave: 0, 1 oder 2
+
 function getSelectedSounds() {
-    const sel = [...document.getElementById('sound-select').selectedOptions].map(o => o.value);
-    return sel.length ? sel : ['piano'];
+    return activeSounds.length ? [...activeSounds] : ['piano'];
 }
 
 function playTone(midi, durationSec, targetCtx = audioCtx, startTime = null) {
@@ -304,7 +331,7 @@ function playSingleTone(soundType, midi, durationSec, targetCtx, startTime, outp
     if (targetCtx === audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     const now = startTime !== null ? startTime : targetCtx.currentTime;
     // Oktav-Verschiebung: nur der Klang wird höher, das Notenbild bleibt unverändert
-    const octaveShift = parseInt(document.getElementById('octave-select').value) || 0;
+    const octaveShift = soundOctave;
     const freq = midiToFreq(midi + 12 * octaveShift);
     const dur = Math.max(0.06, durationSec);
 
@@ -1369,39 +1396,88 @@ document.getElementById('add-rest-btn').onclick = () => {
 };
 
 /**
- * Sound-Mehrfachauswahl: einfacher Klick schaltet einen Sound an/aus (ohne Strg/Cmd)
+ * SOUND-LEISTE
+ * Klick = Instrument zu-/abschalten (mind. eines bleibt an), Doppelklick = nur dieses Instrument.
+ * Beim Einschalten erklingt ein kurzer Probeton mit genau diesem Instrument.
  */
-const soundSelect = document.getElementById('sound-select');
-function updateSoundCount() {
-    // Aktive Sounds als Text, da markierte Einträge aus dem sichtbaren Bereich gescrollt sein können
-    document.getElementById('sound-count').textContent =
-        [...soundSelect.selectedOptions].map(o => o.textContent).join(' + ');
-}
-function setSelectedSounds(list) {
-    const valid = list.filter(v => [...soundSelect.options].some(o => o.value === v));
-    if (!valid.length) valid.push('piano');
-    [...soundSelect.options].forEach(o => { o.selected = valid.includes(o.value); });
-    const first = soundSelect.selectedOptions[0];
-    // Erst nach dem nächsten Layout scrollen, sonst setzt der Browser die Liste wieder zurück
-    if (first) requestAnimationFrame(() => {
-        soundSelect.scrollTop = first.index * (soundSelect.scrollHeight / soundSelect.options.length);
+const soundChipsEl = document.getElementById('sound-chips');
+const soundChips = {};
+[...new Set(SOUNDS.map(x => x.group))].forEach(group => {
+    const g = document.createElement('div');
+    g.className = 'sound-group';
+    g.innerHTML = `<span class="sound-group-label">${group}</span>`;
+    SOUNDS.filter(x => x.group === group).forEach(snd => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.dataset.sound = snd.id;
+        b.setAttribute('aria-pressed', 'false');
+        b.innerHTML = `<span class="dot"></span>${snd.label}`;
+        b.addEventListener('click', () => toggleSound(snd.id));
+        b.addEventListener('dblclick', () => setSelectedSounds([snd.id]));
+        g.appendChild(b);
+        soundChips[snd.id] = b;
     });
-    updateSoundCount();
+    soundChipsEl.appendChild(g);
+});
+
+function renderSoundChips() {
+    Object.entries(soundChips).forEach(([id, b]) => {
+        const on = activeSounds.includes(id);
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+        b.title = on
+            ? (activeSounds.length > 1 ? 'Klick: ausschalten · Doppelklick: nur dieses Instrument' : 'Mindestens ein Instrument bleibt aktiv')
+            : 'Klick: dazuschalten · Doppelklick: nur dieses Instrument';
+    });
+    document.querySelectorAll('#octave-seg button').forEach(b => {
+        const on = parseInt(b.dataset.oct) === soundOctave;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-checked', String(on));
+    });
 }
-soundSelect.addEventListener('mousedown', e => {
-    if (e.target.tagName !== 'OPTION') return;
-    e.preventDefault();
-    const opt = e.target;
-    if (opt.selected && soundSelect.selectedOptions.length === 1) return; // mind. ein Sound bleibt aktiv
-    opt.selected = !opt.selected;
-    soundSelect.focus();
-    soundSelect.dispatchEvent(new Event('change'));
+
+// Kurzer Probeton mit genau einem Instrument
+function previewSound(id) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const bus = audioCtx.createGain();
+    bus.gain.value = 0.8;
+    bus.connect(audioCtx.destination);
+    playSingleTone(id, 72, 0.35, audioCtx, null, bus);
+}
+
+function toggleSound(id) {
+    if (activeSounds.includes(id)) {
+        if (activeSounds.length === 1) { // letztes Instrument nicht abschaltbar
+            const b = soundChips[id];
+            b.classList.remove('denied'); void b.offsetWidth; b.classList.add('denied');
+            return;
+        }
+        activeSounds = activeSounds.filter(x => x !== id);
+    } else {
+        activeSounds = [...activeSounds, id];
+        previewSound(id);
+    }
+    renderSoundChips();
+}
+
+function setSelectedSounds(list) {
+    const valid = (list || []).filter(v => soundChips[v]);
+    activeSounds = valid.length ? [...new Set(valid)] : ['piano'];
+    renderSoundChips();
+}
+
+function setSoundOctave(n) {
+    soundOctave = [0, 1, 2].includes(n) ? n : 0;
+    renderSoundChips();
+}
+document.querySelectorAll('#octave-seg button').forEach(b => {
+    b.addEventListener('click', () => { setSoundOctave(parseInt(b.dataset.oct)); previewSound(getSelectedSounds()[0]); });
 });
-soundSelect.addEventListener('change', () => {
-    if (!soundSelect.selectedOptions.length) soundSelect.options[0].selected = true;
-    updateSoundCount();
-});
-updateSoundCount();
+renderSoundChips();
+
+// Buttons nehmen beim Klicken keinen Fokus mehr – so steuern Leertaste & Pfeiltasten immer das Stück
+document.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
 
 document.getElementById('meter-select').onchange = () => drawSheet();
 
@@ -1498,7 +1574,7 @@ document.getElementById('save-json-btn').onclick = () => {
         sound: getSelectedSounds()[0], // für ältere Versionen
 
         meter: document.getElementById('meter-select').value,
-        octave: parseInt(document.getElementById('octave-select').value) || 0,
+        octave: soundOctave,
         staff: staffConfig,
         events: events
     };
@@ -1522,7 +1598,7 @@ document.getElementById('file-input').onchange = (e) => {
             setStaffConfig(data.staff); // ältere Dateien: Standard-Klaviersystem
             const loadedSounds = Array.isArray(data.sounds) ? data.sounds : (data.sound ? [data.sound] : null);
             if (loadedSounds) setSelectedSounds(loadedSounds);
-            document.getElementById('octave-select').value = String([0, 1, 2].includes(data.octave) ? data.octave : 0);
+            setSoundOctave(data.octave);
             // Taktart: v5/v6 speichern 'meter', v4 speichert 'timeSig'
             const meterSelect = document.getElementById('meter-select');
             const meter = data.meter || data.timeSig;
