@@ -11,7 +11,8 @@ Alternativ `index.html` herunterladen und lokal im Browser öffnen (Chrome, Edge
 ### Spuren
 - **Beliebig viele Spuren** (Instrument oder Schlagzeug), untereinander im selben Takt und Tempo
 - Jede Spur hat eigene Instrumente bzw. ein eigenes Schlagzeug-Kit und ein eigenes Notensystem
-- **Spurleiste:** Klick wählt die Spur (die Klang-Leiste und alle Eingaben gelten dann für sie), Doppelklick benennt um, **M** = stumm, **S** = solo, Regler = Lautstärke der Spur, ✕ = löschen (mit Rückfrage, rückgängig machbar)
+- **Spurleiste:** Klick wählt die Spur (die Klang-Leiste und alle Eingaben gelten dann für sie), Doppelklick benennt um, **M** = stumm, **S** = solo, Regler = Lautstärke der Spur, **⧉** = Spur duplizieren (mit Noten und Klang), ✕ = löschen (mit Rückfrage, rückgängig machbar)
+- **Spuren verschieben:** Reiter am Griff **⠿** an eine andere Stelle ziehen oder **Alt+↑ / Alt+↓** für die aktive Spur. Die Reihenfolge im Notenblatt folgt sofort.
 - Ein Klick in das Notensystem einer Spur macht sie ebenfalls aktiv. Stumme Spuren werden grau dargestellt.
 
 ### Schlagzeug
@@ -38,6 +39,10 @@ Alternativ `index.html` herunterladen und lokal im Browser öffnen (Chrome, Edge
 - Auswahl per Klick, Shift+Klick, Rahmen ziehen oder **Strg+A**
 - Ausgewählte Noten per Drag & Drop verschieben, entlang der Notenlinien oder mit **Alt** in Halbtönen
 - **Transponieren** über das Menü: ±½ Ton, ±1 Ton, ±½ Oktave (Tritonus), ±1 Oktave. Die Schreibweise wird dabei sinnvoll gewählt, zum Beispiel H + 1 Ton = C♯ und B + 1 Ton = C.
+- **Kopieren, Ausschneiden, Einfügen** (Strg+C / X / V oder Buttons ✂ ⧉ 📋): Eingefügt wird ab dem Schreib-Cursor, mit allen Abständen. Noten aus einer Spur landen in der aktiven Spur, Noten aus mehreren Spuren wieder in ihren jeweiligen Spuren. Mehrmals Einfügen hängt hintereinander an.
+- **Duplizieren** (Strg+D oder ×2): setzt eine Kopie direkt hinter die Auswahl. Beginnt die Auswahl am Taktanfang, rückt die Kopie taktweise weiter.
+- **Taktleiste** oben im Notenblatt: Klick setzt den Schreib-Cursor (ohne Note), Doppelklick auf eine Taktnummer wählt den ganzen Takt in allen Spuren, Shift+Klick erweitert die Auswahl auf mehrere Takte.
+- **→ In Spur…:** verschiebt die Auswahl in eine andere Spur gleicher Art.
 - **Rückgängig / Wiederholen** (↶ ↷ oder Strg+Z / Strg+Y) für alle Änderungen an Noten und Notensystem, auch für Laden und „Alles löschen“
 - **Alles löschen** im Menü **Datei**, mit Rückfrage
 
@@ -62,6 +67,9 @@ Die Übersicht gibt es auch in der App über **?**.
 | Alt + Ziehen | in Halbtönen verschieben |
 | Strg/Cmd + A | alle Noten auswählen |
 | Entf / Backspace | Auswahl löschen |
+| Strg/Cmd + C / X / V | Kopieren / Ausschneiden / Einfügen |
+| Strg/Cmd + D | Auswahl duplizieren |
+| Alt + ↑ / ↓ | aktive Spur nach oben / unten verschieben |
 | Strg/Cmd + Z | Rückgängig |
 | Strg/Cmd + Y oder Strg/Cmd + Shift + Z | Wiederholen |
 | ? | Hilfe & Tastenkürzel |
