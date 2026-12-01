@@ -1,0 +1,104 @@
+{
+  "version": 7,
+  "bpm": "200",
+  "sounds": [
+    "synth",
+    "fmbell"
+  ],
+  "sound": "synth",
+  "meter": "4/4",
+  "octave": 0,
+  "events": [
+    {
+      "id": "1",
+      "tick": 1,
+      "midi": 91,
+      "baseTicks": 2,
+      "dotted": false,
+      "staccato": true,
+      "tie": false,
+      "isRest": false,
+      "clef": "treble",
+      "acc": "auto",
+      "voice": 1
+    },
+    {
+      "id": "2",
+      "tick": 5,
+      "midi": 91,
+      "baseTicks": 2,
+      "dotted": false,
+      "staccato": true,
+      "tie": false,
+      "isRest": false,
+      "clef": "treble",
+      "acc": "auto",
+      "voice": 1
+    },
+    {
+      "id": "3",
+      "tick": 9,
+      "midi": 93,
+      "baseTicks": 4,
+      "dotted": false,
+      "staccato": true,
+      "tie": false,
+      "isRest": false,
+      "clef": "treble",
+      "acc": "auto",
+      "voice": 1
+    },
+    {
+      "id": "4",
+      "tick": 17,
+      "midi": 96,
+      "baseTicks": 8,
+      "dotted": false,
+      "staccato": false,
+      "tie": true,
+      "isRest": false,
+      "clef": "treble",
+      "acc": "auto",
+      "voice": 1
+    },
+    {
+      "id": "5",
+      "tick": 25,
+      "midi": 95,
+      "baseTicks": 2,
+      "dotted": false,
+      "staccato": false,
+      "tie": true,
+      "isRest": false,
+      "clef": "treble",
+      "acc": "auto",
+      "voice": 1
+    },
+    {
+      "id": "6",
+      "tick": 29,
+      "midi": 93,
+      "baseTicks": 4,
+      "dotted": false,
+      "staccato": false,
+      "tie": true,
+      "isRest": false,
+      "clef": "treble",
+      "acc": "auto",
+      "voice": 1
+    },
+    {
+      "id": "ul2imovl",
+      "tick": 33,
+      "midi": 93,
+      "baseTicks": 16,
+      "dotted": false,
+      "staccato": false,
+      "tie": false,
+      "isRest": false,
+      "clef": "treble",
+      "acc": "auto",
+      "voice": 1
+    }
+  ]
+}

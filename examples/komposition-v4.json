@@ -1,0 +1,68 @@
+{
+  "version": 4,
+  "bpm": "180",
+  "sound": "synth",
+  "timeSig": "4/4",
+  "items": [
+    {
+      "id": 1,
+      "type": "note",
+      "startTick": 0,
+      "baseTicks": 2,
+      "dotted": false,
+      "tie": false,
+      "midi": 67,
+      "clef": "treble"
+    },
+    {
+      "id": 2,
+      "type": "note",
+      "startTick": 4,
+      "baseTicks": 2,
+      "dotted": false,
+      "tie": false,
+      "midi": 67,
+      "clef": "treble"
+    },
+    {
+      "id": 3,
+      "type": "note",
+      "startTick": 8,
+      "baseTicks": 2,
+      "dotted": false,
+      "tie": false,
+      "midi": 69,
+      "clef": "treble"
+    },
+    {
+      "id": 4,
+      "type": "note",
+      "startTick": 12,
+      "baseTicks": 4,
+      "dotted": false,
+      "tie": true,
+      "midi": 72,
+      "clef": "treble"
+    },
+    {
+      "id": 5,
+      "type": "note",
+      "startTick": 20,
+      "baseTicks": 4,
+      "dotted": false,
+      "tie": false,
+      "midi": 71,
+      "clef": "treble"
+    },
+    {
+      "id": 6,
+      "type": "note",
+      "startTick": 24,
+      "baseTicks": 8,
+      "dotted": false,
+      "tie": false,
+      "midi": 69,
+      "clef": "treble"
+    }
+  ]
+}
