@@ -103,6 +103,36 @@
         .chip-wrap .vol { width: 64px; accent-color: var(--accent); cursor: pointer; }
         .chip-wrap .vol[hidden] { display: none; }
         @keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+        .trackbar {
+            display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+            background: var(--subpanel); padding: 8px 14px; border-radius: 8px; border: 1px solid #3a3a48;
+        }
+        .track-list { display: flex; flex-wrap: wrap; gap: 6px; }
+        .track-tab {
+            display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 2px;
+            border: 1px solid #4a4a5a; border-radius: 8px; background: #2a2a34;
+        }
+        .track-tab.active { border-color: var(--accent); background: rgba(76, 201, 240, 0.12); }
+        .track-tab.inaudible .track-name { color: #8a8a9c; text-decoration: line-through; }
+        .track-tab .track-name { background: transparent; border: none; font-weight: 600; padding: 5px 8px; }
+        .track-tab.active .track-name { color: var(--accent); }
+        .track-btn { background: transparent; border: 1px solid transparent; padding: 3px 7px; font-size: 0.75rem; font-weight: 700; color: #b8b8c6; }
+        .track-btn.mute.on { background: #e63946; color: #fff; border-color: #e63946; }
+        .track-btn.solo.on { background: #ffd166; color: #000; border-color: #ffd166; }
+        .track-btn.del:hover { color: #ff7b86; }
+        .track-vol { width: 56px; accent-color: var(--accent); }
+        .soundbar-title { font-size: 0.75rem; color: #c8c8d4; font-weight: 600; white-space: nowrap; }
+        .soundbar-title b { color: var(--accent); }
+        .drum-panel { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+        .drum-panel[hidden], .sound-groups[hidden], #octave-seg[hidden] { display: none; }
+        .drum-pads { display: flex; flex-wrap: wrap; gap: 6px; }
+        .pad {
+            display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 6px;
+            background: #34343f; border: 1px solid #50505f; font-size: 0.8rem;
+        }
+        .pad:hover { background: #40404f; }
+        .pad:active, .pad.hit { background: var(--accent); color: #000; }
+        .pad kbd { font-size: 0.7rem; }
         .soundbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
         .soundbar-hint { font-size: 0.72rem; color: #8a8a9c; }
         .segmented { display: inline-flex; align-items: center; border: 1px solid #4a4a5a; border-radius: 6px; overflow: hidden; }
@@ -185,7 +215,7 @@
             <button id="file-menu-btn" aria-haspopup="menu" aria-expanded="false">📁 Datei ▾</button>
             <div class="menu-items" id="file-menu-items" role="menu" hidden>
                 <button id="save-json-btn" role="menuitem">💾 Speichern (JSON)</button>
-                <button id="load-json-btn" role="menuitem">📂 Laden … <small>(v4–v7)</small></button>
+                <button id="load-json-btn" role="menuitem">📂 Laden … <small>(v4–v8)</small></button>
                 <button id="export-audio-btn" role="menuitem">⬇ Als WAV exportieren</button>
                 <hr>
                 <button id="clear-btn" role="menuitem" class="menu-danger">🗑 Alles löschen …</button>
@@ -247,13 +277,31 @@
         <tr><th colspan="2">Instrumente</th></tr>
         <tr><td>Klick / Doppelklick</td><td>Instrument zu-/abschalten / nur dieses Instrument</td></tr>
         <tr><td>Regler am Instrument</td><td>Lautstärke dieses Instruments</td></tr>
+        <tr><th colspan="2">Spuren & Schlagzeug</th></tr>
+        <tr><td>Spur anklicken</td><td>Spur aktiv machen – Eingaben und Klang-Leiste gelten für diese Spur</td></tr>
+        <tr><td>Doppelklick auf Spurnamen</td><td>Spur umbenennen</td></tr>
+        <tr><td><b>M</b> / <b>S</b> / Regler</td><td>Spur stumm / solo / Lautstärke der Spur</td></tr>
+        <tr><td><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> … (Schlagzeug-Spur)</td><td>Schlagzeug-Instrumente wie auf den Pads angezeigt</td></tr>
+        <tr><td>Klaviertasten (Schlagzeug-Spur)</td><td>General-MIDI-Belegung, z. B. C2 = Bassdrum, D2 = Snare, F♯2 = Hi-Hat</td></tr>
     </table>
     <p class="dlg-note">Auf dem Mac statt <kbd>Strg</kbd> die Taste <kbd>⌘</kbd> und statt <kbd>Alt</kbd> die Taste <kbd>⌥</kbd>.</p>
     <div class="dlg-actions"><button class="primary" data-close>Schliessen</button></div>
 </dialog>
 
-<section class="soundbar" aria-label="Sounds">
+<section class="trackbar" aria-label="Spuren">
+    <span class="tool-label">Spuren</span>
+    <div id="track-list" class="track-list"></div>
+    <button id="add-track-btn" title="Neue Instrumenten-Spur hinzufügen">+ Instrument</button>
+    <button id="add-drum-btn" title="Neue Schlagzeug-Spur hinzufügen">+ Schlagzeug</button>
+</section>
+
+<section class="soundbar" aria-label="Klang der aktiven Spur">
+    <span class="soundbar-title" id="soundbar-title"></span>
     <div id="sound-chips" class="sound-groups"></div>
+    <div id="drum-panel" class="drum-panel" hidden>
+        <div class="segmented" id="kit-seg" aria-label="Schlagzeug-Kit"></div>
+        <div id="drum-pads" class="drum-pads"></div>
+    </div>
     <div class="soundbar-right">
         <div class="segmented" id="octave-seg" role="radiogroup" aria-label="Klang-Oktave" title="Klang höher spielen – das Notenbild bleibt gleich">
             <span class="seg-label">Klang</span>
@@ -261,7 +309,7 @@
             <button type="button" data-oct="1" role="radio">+1 Okt.</button>
             <button type="button" data-oct="2" role="radio">+2 Okt.</button>
         </div>
-        <span class="soundbar-hint">Klick = zu-/abschalten · Doppelklick = nur dieses · Regler = Lautstärke</span>
+        <span class="soundbar-hint" id="soundbar-hint">Klick = zu-/abschalten · Doppelklick = nur dieses · Regler = Lautstärke</span>
     </div>
 </section>
 
@@ -368,7 +416,12 @@ const FLAT_TO_DIATONIC  = [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6];
 const DIATONIC_SEMITONES = [0, 2, 4, 5, 7, 9, 11];
 
 // State
-let events = []; // { id, tick, midi, baseTicks, dotted, staccato, tie, isRest, clef, acc, voice }
+let events = []; // { id, track, tick, midi, baseTicks, dotted, staccato, tie, isRest, clef, acc, voice }
+
+// Spuren: jede Note gehört über ev.track zu einer Spur. Alle Spuren teilen Takt & Tempo.
+let tracks = [];
+let activeTrackId = null;
+const knownTracks = new Map(); // alle je erzeugten Spuren (damit Rückgängig gelöschte Spuren samt Klang zurückholt)
 let selectedIds = new Set();
 let writeTick = 0;
 let totalTicks = 128;
@@ -416,36 +469,324 @@ const SOUNDS = [
     { id: 'marimba',      label: 'Marimba',       group: 'Mallets' },
     { id: 'synth',        label: 'Retro Synth',   group: 'Synth' },
     { id: 'fmbell',       label: 'Synth-Glocke',  group: 'Synth' },
-    { id: 'guitar',       label: 'Gitarre',       group: 'Saiten' },
-    { id: 'strings',      label: 'Streicher',     group: 'Saiten' },
+    { id: 'guitar',       label: 'Akustik',       group: 'Gitarren' },
+    { id: 'egtr_clean',   label: 'E-Clean',       group: 'Gitarren' },
+    { id: 'egtr_crunch',  label: 'Crunch',        group: 'Gitarren' },
+    { id: 'egtr_dist',    label: 'Distortion',    group: 'Gitarren' },
+    { id: 'egtr_palm',    label: 'Palm-Mute',     group: 'Gitarren' },
+    { id: 'strings',      label: 'Streicher',     group: 'Orchester' },
 ];
-let activeSounds = ['piano'];
-let soundVolumes = Object.fromEntries(SOUNDS.map(x => [x.id, 1])); // 0 … 1 je Instrument
-let soundOctave = 0; // Klang-Oktave: 0, 1 oder 2
 
-function getSelectedSounds() {
-    return activeSounds.length ? [...activeSounds] : ['piano'];
+/**
+ * SPUREN
+ * kind 'melodic': Instrumente (Layering) + eigenes Notensystem
+ * kind 'drums':   genau ein Schlagzeug-Kit, Schlagzeug-Notensystem
+ */
+function newTrack(kind = 'melodic', props = {}) {
+    const n = tracks.filter(t => t.kind === kind).length + 1;
+    const t = {
+        id: 't' + uid(),
+        name: kind === 'drums' ? `Schlagzeug ${n}` : `Instrument ${n}`,
+        kind,
+        sounds: ['piano'],
+        volumes: Object.fromEntries(SOUNDS.map(x => [x.id, 1])), // 0 … 1 je Instrument
+        octave: 0,            // Klang-Oktave: 0, 1 oder 2
+        kit: 'rock',
+        staff: { ...DEFAULT_STAFF },
+        mute: false, solo: false, gain: 1,
+        ...props
+    };
+    knownTracks.set(t.id, t);
+    return t;
+}
+function activeTrack() { return tracks.find(t => t.id === activeTrackId) || tracks[0]; }
+function trackById(id) { return tracks.find(t => t.id === id) || tracks[0]; }
+function trackOf(ev) { return trackById(ev.track); }
+function isDrumEv(ev) { return trackOf(ev).kind === 'drums'; }
+function isAudible(t) { return tracks.some(x => x.solo) ? t.solo : !t.mute; }
+
+function getSelectedSounds(track = activeTrack()) {
+    return track && track.sounds.length ? [...track.sounds] : ['piano'];
 }
 
-function playTone(midi, durationSec, targetCtx = audioCtx, startTime = null) {
-    const sounds = getSelectedSounds();
+// Ton der Spur 'track' spielen (Instrumente der Spur übereinander bzw. Schlagzeug-Kit)
+function playTone(midi, durationSec, targetCtx = audioCtx, startTime = null, track = activeTrack(), output = null) {
+    const dest = output || targetCtx.destination;
+    if (track.kind === 'drums') {
+        playDrum(track.kit, midi, targetCtx, startTime, dest);
+        return;
+    }
+    const sounds = getSelectedSounds(track);
     // Lautstärke ausgleichen, damit mehrere Layer nicht übersteuern
     const bus = targetCtx.createGain();
     bus.gain.value = 1 / Math.sqrt(sounds.length);
-    bus.connect(targetCtx.destination);
+    bus.connect(dest);
     sounds.forEach(sound => {
         const vol = targetCtx.createGain();
-        vol.gain.value = soundVolumes[sound] ?? 1;
+        vol.gain.value = track.volumes[sound] ?? 1;
         vol.connect(bus);
-        playSingleTone(sound, midi, durationSec, targetCtx, startTime, vol);
+        playSingleTone(sound, midi, durationSec, targetCtx, startTime, vol, track.octave || 0);
     });
 }
 
-function playSingleTone(soundType, midi, durationSec, targetCtx, startTime, output) {
+// Pro Spur ein Lautstärke-Bus, alle Spuren über einen Limiter (verhindert Übersteuern bei vielen Spuren)
+function makeMixBuses(ctx) {
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -6; limiter.knee.value = 0; limiter.ratio.value = 20;
+    limiter.attack.value = 0.001; limiter.release.value = 0.25;
+    const out = ctx.createGain();
+    out.gain.value = 0.9; // Reserve für kurze Spitzen, die der Limiter durchlässt
+    limiter.connect(out);
+    out.connect(ctx.destination);
+    return new Map(tracks.map(t => {
+        const g = ctx.createGain();
+        g.gain.value = t.gain;
+        g.connect(limiter);
+        return [t.id, g];
+    }));
+}
+
+/**
+ * E-GITARREN: gezupfte Saite (Karplus-Strong) -> Verzerrer -> Boxen-Simulation (Filter)
+ */
+function pluckBuffer(ctx, freq, seconds, damp) {
+    const sr = ctx.sampleRate;
+    const len = Math.ceil(sr * seconds);
+    const buf = ctx.createBuffer(1, len, sr);
+    const data = buf.getChannelData(0);
+    const period = Math.max(2, Math.round(sr / freq));
+    const line = new Float32Array(period);
+    for (let i = 0; i < period; i++) line[i] = Math.random() * 2 - 1;
+    let prev = 0;
+    for (let i = 0; i < period; i++) { prev = 0.6 * line[i] + 0.4 * prev; line[i] = prev; }
+    for (let i = 0; i < len; i++) {
+        const j = i % period;
+        const out = line[j];
+        data[i] = out;
+        line[j] = damp * 0.5 * (out + line[(j + 1) % period]);
+    }
+    return { buf, rate: (sr / period) / freq };
+}
+const driveCurves = new Map();
+function driveCurve(k) {
+    if (!driveCurves.has(k)) {
+        const n = 2048, c = new Float32Array(n);
+        for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); }
+        driveCurves.set(k, c);
+    }
+    return driveCurves.get(k);
+}
+const GUITARS = {
+    egtr_clean:  { damp: 0.996, drive: 0,  tone: 4200, level: 0.55, hold: 1,   release: 0.25, voices: [1] },
+    egtr_crunch: { damp: 0.997, drive: 4,  tone: 3200, level: 0.22, hold: 1,   release: 0.15, voices: [1] },
+    egtr_dist:   { damp: 0.998, drive: 28, tone: 2600, level: 0.11, hold: 1,   release: 0.10, voices: [1, 1.004] },
+    egtr_palm:   { damp: 0.95,  drive: 22, tone: 1300, level: 0.22, hold: 0.16, release: 0.05, voices: [1] },
+};
+function playElectricGuitar(type, freq, dur, ctx, now, master) {
+    const g = GUITARS[type];
+    const holdDur = Math.min(dur, g.hold === 1 ? dur : g.hold);
+    const len = Math.min(holdDur + g.release + 0.3, 4);
+    let node = ctx.createGain();
+    const input = node;
+    if (g.drive > 0) {
+        const shaper = ctx.createWaveShaper();
+        shaper.curve = driveCurve(g.drive);
+        shaper.oversample = '4x';
+        node.connect(shaper);
+        node = shaper;
+    }
+    const cab = ctx.createBiquadFilter(); cab.type = 'lowpass'; cab.frequency.value = g.tone; cab.Q.value = 0.8;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 90;
+    node.connect(cab); cab.connect(hp); hp.connect(master);
+    const srcs = g.voices.map(mult => {
+        const { buf, rate } = pluckBuffer(ctx, freq * mult, len, g.damp);
+        const src = ctx.createBufferSource();
+        src.buffer = buf; src.playbackRate.value = rate;
+        src.connect(input);
+        src.start(now); src.stop(now + holdDur + g.release + 0.05);
+        return src;
+    });
+    master.gain.setValueAtTime(g.level, now);
+    master.gain.setValueAtTime(g.level, now + holdDur);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + holdDur + g.release);
+    if (ctx === audioCtx) scheduledNodes.push(...srcs);
+}
+
+/**
+ * SCHLAGZEUG
+ * Gespeichert wird die General-MIDI-Nummer des Instruments (36 = Bassdrum, 38 = Snare …).
+ * rel = Position im Schlagzeug-System (0 = unterste Linie, 8 = oberste Linie)
+ */
+const DRUM_PIECES = {
+    36: { name: 'Bassdrum',      rel: 1,  head: 'normal', foot: true },
+    44: { name: 'Hi-Hat Pedal',  rel: -1, head: 'x',      foot: true },
+    38: { name: 'Snare',         rel: 5,  head: 'normal' },
+    37: { name: 'Side-Stick',    rel: 5,  head: 'x' },
+    39: { name: 'Clap',          rel: 5,  head: 'x' },
+    40: { name: 'Besen-Wischer', rel: 5,  head: 'x' },
+    41: { name: 'Standtom',      rel: 3,  head: 'normal' },
+    45: { name: 'Tom tief',      rel: 6,  head: 'normal' },
+    48: { name: 'Tom hoch',      rel: 7,  head: 'normal' },
+    42: { name: 'Hi-Hat zu',     rel: 9,  head: 'x' },
+    46: { name: 'Hi-Hat offen',  rel: 9,  head: 'x', open: true },
+    51: { name: 'Ride',          rel: 8,  head: 'x' },
+    53: { name: 'Ride-Glocke',   rel: 8,  head: 'diamond' },
+    49: { name: 'Crash',         rel: 10, head: 'x' },
+    56: { name: 'Cowbell',       rel: 11, head: 'diamond' },
+    64: { name: 'Conga tief',    rel: 4,  head: 'normal' },
+    63: { name: 'Conga hoch',    rel: 6,  head: 'normal' },
+    61: { name: 'Bongo tief',    rel: 7,  head: 'normal' },
+    60: { name: 'Bongo hoch',    rel: 8,  head: 'normal' },
+    65: { name: 'Timbale',       rel: 3,  head: 'normal' },
+    75: { name: 'Claves',        rel: 10, head: 'x' },
+    82: { name: 'Shaker',        rel: 9,  head: 'x' },
+};
+const DRUM_KITS = {
+    rock:  { label: 'Rock / Akustik',     pieces: [36, 38, 42, 46, 44, 48, 45, 41, 49, 51, 37] },
+    e808:  { label: 'Elektronisch (808)', pieces: [36, 38, 39, 42, 46, 48, 45, 41, 49, 56] },
+    jazz:  { label: 'Jazz (Besen)',       pieces: [36, 38, 40, 51, 53, 42, 44, 48, 41, 49] },
+    latin: { label: 'Percussion (Latin)', pieces: [64, 63, 61, 60, 65, 56, 75, 82] },
+};
+const DRUM_KEYS = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'w', 'e', 't', 'y', 'u', 'o'];
+function drumKeyMap(kit) {
+    const m = {};
+    DRUM_KITS[kit].pieces.forEach((gm, i) => { if (DRUM_KEYS[i]) m[DRUM_KEYS[i]] = gm; });
+    return m;
+}
+// Instrument des Kits an einer Position im System (bei gleicher Position gewinnt das zuerst gelistete)
+function drumPieceForRel(kit, rel) {
+    let best = null, bestDist = Infinity;
+    DRUM_KITS[kit].pieces.forEach(gm => {
+        const d = Math.abs(DRUM_PIECES[gm].rel - rel);
+        if (d < bestDist) { best = gm; bestDist = d; }
+    });
+    return best;
+}
+function drumVoice(gm) { return DRUM_PIECES[gm] && DRUM_PIECES[gm].foot ? 2 : 1; }
+
+const noiseBuffers = new WeakMap();
+function noiseBuffer(ctx) {
+    let b = noiseBuffers.get(ctx);
+    if (!b) {
+        b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+        const d = b.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        noiseBuffers.set(ctx, b);
+    }
+    return b;
+}
+function drumEnv(ctx, t, peak, attack, decay, out) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+    g.connect(out);
+    return g;
+}
+function noiseHit(ctx, t, out, { type = 'highpass', freq = 7000, q = 0.7, peak = 0.5, attack = 0.001, decay = 0.1 }) {
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(ctx);
+    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    src.connect(f); f.connect(drumEnv(ctx, t, peak, attack, decay, out));
+    src.start(t, Math.random() * 1.5); src.stop(t + attack + decay + 0.05);
+    if (ctx === audioCtx) scheduledNodes.push(src);
+}
+function toneHit(ctx, t, out, { type = 'sine', f0, f1 = null, pitchTime = 0.1, peak = 0.5, attack = 0.001, decay = 0.2 }) {
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f0, t);
+    if (f1) osc.frequency.exponentialRampToValueAtTime(f1, t + pitchTime);
+    osc.connect(drumEnv(ctx, t, peak, attack, decay, out));
+    osc.start(t); osc.stop(t + attack + decay + 0.05);
+    if (ctx === audioCtx) scheduledNodes.push(osc);
+}
+function playDrum(kit, gm, ctx, startTime, out) {
+    if (ctx === audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    const t = startTime !== null && startTime !== undefined ? startTime : ctx.currentTime;
+    const jazz = kit === 'jazz', e808 = kit === 'e808';
+    switch (gm) {
+        case 36: // Bassdrum
+            if (e808) toneHit(ctx, t, out, { f0: 95, f1: 42, pitchTime: 0.09, peak: 0.95, decay: 0.9 });
+            else {
+                toneHit(ctx, t, out, { f0: jazz ? 110 : 150, f1: jazz ? 62 : 48, pitchTime: 0.08, peak: jazz ? 0.55 : 0.9, decay: jazz ? 0.25 : 0.38 });
+                noiseHit(ctx, t, out, { type: 'lowpass', freq: jazz ? 1500 : 3000, peak: jazz ? 0.08 : 0.18, decay: 0.015 });
+            }
+            break;
+        case 38: // Snare
+            if (jazz) noiseHit(ctx, t, out, { type: 'bandpass', freq: 4500, q: 0.5, peak: 0.4, attack: 0.004, decay: 0.16 });
+            else {
+                toneHit(ctx, t, out, { type: 'triangle', f0: e808 ? 240 : 190, f1: e808 ? 180 : 150, pitchTime: 0.05, peak: e808 ? 0.35 : 0.45, decay: e808 ? 0.08 : 0.1 });
+                noiseHit(ctx, t, out, { type: 'highpass', freq: e808 ? 1800 : 1200, peak: e808 ? 0.45 : 0.55, decay: e808 ? 0.13 : 0.18 });
+            }
+            break;
+        case 40: // Besen-Wischer
+            noiseHit(ctx, t, out, { type: 'bandpass', freq: 3500, q: 0.4, peak: 0.25, attack: 0.09, decay: 0.35 });
+            break;
+        case 37: // Side-Stick
+            noiseHit(ctx, t, out, { type: 'highpass', freq: 2500, peak: 0.35, decay: 0.03 });
+            toneHit(ctx, t, out, { f0: 820, peak: 0.3, decay: 0.04 });
+            break;
+        case 39: // Clap: drei kurze Stösse + Nachhall
+            [0, 0.011, 0.022].forEach(d => noiseHit(ctx, t + d, out, { type: 'bandpass', freq: 1200, q: 1.2, peak: 1.4, decay: 0.012 }));
+            noiseHit(ctx, t + 0.03, out, { type: 'bandpass', freq: 1200, q: 1, peak: 1.0, decay: 0.16 });
+            break;
+        case 42: noiseHit(ctx, t, out, { type: 'highpass', freq: e808 ? 8000 : 7000, peak: jazz ? 0.2 : 0.3, decay: e808 ? 0.04 : 0.055 }); break;
+        case 46: noiseHit(ctx, t, out, { type: 'highpass', freq: 6500, peak: 0.28, decay: e808 ? 0.3 : 0.45 }); break;
+        case 44: noiseHit(ctx, t, out, { type: 'highpass', freq: 6000, peak: 0.18, attack: 0.002, decay: 0.035 }); break;
+        case 41: case 45: case 48: { // Toms
+            const base = { 41: 95, 45: 140, 48: 190 }[gm] * (e808 ? 0.85 : 1) * (jazz ? 1.15 : 1);
+            toneHit(ctx, t, out, { f0: base * 1.5, f1: base, pitchTime: 0.05, peak: 0.7, decay: e808 ? 0.6 : 0.38 });
+            if (!e808) noiseHit(ctx, t, out, { type: 'lowpass', freq: 2500, peak: 0.08, decay: 0.04 });
+            break;
+        }
+        case 49: // Crash
+            noiseHit(ctx, t, out, { type: 'highpass', freq: e808 ? 6000 : 4500, peak: jazz ? 0.22 : 0.32, attack: 0.002, decay: e808 ? 0.7 : 1.3 });
+            noiseHit(ctx, t, out, { type: 'bandpass', freq: 9000, q: 0.6, peak: 0.1, decay: 1.0 });
+            break;
+        case 51: // Ride
+            noiseHit(ctx, t, out, { type: 'highpass', freq: 7500, peak: jazz ? 0.22 : 0.2, decay: 0.7 });
+            toneHit(ctx, t, out, { f0: 3200, peak: 0.05, decay: 0.5 });
+            break;
+        case 53: // Ride-Glocke
+            toneHit(ctx, t, out, { f0: 1250, peak: 0.14, decay: 0.7 });
+            toneHit(ctx, t, out, { f0: 2780, peak: 0.08, decay: 0.5 });
+            noiseHit(ctx, t, out, { type: 'highpass', freq: 8000, peak: 0.05, decay: 0.2 });
+            break;
+        case 56: { // Cowbell
+            const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 2;
+            bp.connect(drumEnv(ctx, t, 0.45, 0.001, 0.28, out));
+            [540, 800].forEach(f => {
+                const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f;
+                o.connect(bp); o.start(t); o.stop(t + 0.35);
+                if (ctx === audioCtx) scheduledNodes.push(o);
+            });
+            break;
+        }
+        case 63: case 64: { // Congas
+            const f = gm === 63 ? 360 : 240;
+            toneHit(ctx, t, out, { f0: f * 1.08, f1: f, pitchTime: 0.03, peak: 0.6, decay: 0.25 });
+            noiseHit(ctx, t, out, { type: 'lowpass', freq: 3000, peak: 0.06, decay: 0.02 });
+            break;
+        }
+        case 60: case 61: { // Bongos
+            const f = gm === 60 ? 520 : 390;
+            toneHit(ctx, t, out, { f0: f * 1.05, f1: f, pitchTime: 0.02, peak: 0.5, decay: 0.14 });
+            break;
+        }
+        case 65: // Timbale
+            toneHit(ctx, t, out, { f0: 430, f1: 400, pitchTime: 0.05, peak: 0.4, decay: 0.35 });
+            noiseHit(ctx, t, out, { type: 'highpass', freq: 3000, peak: 0.15, decay: 0.12 });
+            break;
+        case 75: toneHit(ctx, t, out, { f0: 2500, peak: 0.45, decay: 0.05 }); break; // Claves
+        case 82: noiseHit(ctx, t, out, { type: 'bandpass', freq: 6500, q: 0.8, peak: 0.3, attack: 0.02, decay: 0.08 }); break; // Shaker
+        default: noiseHit(ctx, t, out, { type: 'highpass', freq: 3000, peak: 0.3, decay: 0.1 });
+    }
+}
+
+function playSingleTone(soundType, midi, durationSec, targetCtx, startTime, output, octaveShift = 0) {
     if (targetCtx === audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     const now = startTime !== null ? startTime : targetCtx.currentTime;
-    // Oktav-Verschiebung: nur der Klang wird höher, das Notenbild bleibt unverändert
-    const octaveShift = soundOctave;
+    // Oktav-Verschiebung (Klang-Oktave der Spur): nur der Klang wird höher, das Notenbild bleibt unverändert
     const freq = midiToFreq(midi + 12 * octaveShift);
     const dur = Math.max(0.06, durationSec);
 
@@ -571,6 +912,8 @@ function playSingleTone(soundType, midi, durationSec, targetCtx, startTime, outp
         master.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.25);
         src.start(now); src.stop(now + dur + 0.3);
         if (targetCtx === audioCtx) scheduledNodes.push(src);
+    } else if (GUITARS[soundType]) {
+        playElectricGuitar(soundType, freq, dur, targetCtx, now, master);
     } else if (soundType === 'strings') {
         // Streicher: drei leicht verstimmte Sägezähne, Tiefpass, Vibrato, weicher Einschwung
         const flt = targetCtx.createBiquadFilter();
@@ -638,14 +981,16 @@ setTimeout(() => {
 }, 80);
 
 function handlePianoKey(midi) {
-    playTone(midi, 0.35);
+    const t = activeTrack();
     const el = keyElements[midi];
     if (el) { el.classList.add('active'); setTimeout(() => el.classList.remove('active'), 150); }
+    if (t.kind === 'drums') { handleDrumInput(midi); return; }
+    playTone(midi, 0.35, audioCtx, null, t);
 
-    // Wenn genau 1 Note ausgewählt ist: Tonhöhe anpassen
+    // Wenn genau 1 Note (dieser Spur) ausgewählt ist: Tonhöhe anpassen
     if (selectedIds.size === 1) {
         const ev = events.find(e => selectedIds.has(e.id));
-        if (ev && !ev.isRest) {
+        if (ev && !ev.isRest && trackOf(ev) === t) {
             ev.midi = midi;
             ev.acc = accForKey(midi);
             assignStaff(ev);
@@ -657,6 +1002,7 @@ function handlePianoKey(midi) {
     // Neue Note setzen
     const newEv = {
         id: uid(),
+        track: t.id,
         tick: writeTick,
         midi: midi,
         baseTicks: currentBaseTicks,
@@ -676,7 +1022,36 @@ function handlePianoKey(midi) {
     drawSheet();
 }
 
-// Tastatursteuerung: Leertaste = Start/Stopp, A-L = Klavier, Entf = Löschen
+// Schlagzeug-Eingabe (Pads, Tastatur, Klaviertasten nach General-MIDI-Belegung)
+function handleDrumInput(gm) {
+    const t = activeTrack();
+    if (!DRUM_KITS[t.kit].pieces.includes(gm)) return; // Taste ohne Instrument in diesem Kit
+    playTone(gm, 0.3, audioCtx, null, t);
+    const pad = document.querySelector(`.pad[data-gm="${gm}"]`);
+    if (pad) { pad.classList.add('hit'); setTimeout(() => pad.classList.remove('hit'), 120); }
+
+    // Genau 1 Schlagzeug-Note ausgewählt: Instrument austauschen
+    if (selectedIds.size === 1) {
+        const ev = events.find(e => selectedIds.has(e.id));
+        if (ev && !ev.isRest && trackOf(ev) === t) {
+            ev.midi = gm;
+            ev.voice = drumVoice(gm);
+            drawSheet();
+            return;
+        }
+    }
+    const newEv = {
+        id: uid(), track: t.id, tick: writeTick, midi: gm,
+        baseTicks: currentBaseTicks, dotted: currentDotted, staccato: false, tie: false,
+        isRest: false, clef: 'treble', acc: 'auto', voice: drumVoice(gm)
+    };
+    events.push(newEv);
+    if (!chordMode) writeTick += getEffectiveTicks(newEv);
+    ensureSheetCapacity();
+    drawSheet();
+}
+
+// Tastatursteuerung: Leertaste = Start/Stopp, A-L = Klavier bzw. Schlagzeug, Entf = Löschen
 const KEY_MAP = {
     'a': 60, 'w': 61, 's': 62, 'e': 63, 'd': 64, 'f': 65, 't': 66,
     'g': 67, 'y': 68, 'h': 69, 'u': 70, 'j': 71, 'k': 72, 'o': 73, 'l': 74
@@ -720,8 +1095,15 @@ window.addEventListener('keydown', (e) => {
         return;
     }
     if (!e.repeat) {
-        const midi = KEY_MAP[e.key.toLowerCase()];
-        if (midi) handlePianoKey(midi);
+        const t = activeTrack();
+        const key = e.key.toLowerCase();
+        if (t.kind === 'drums') {
+            const gm = drumKeyMap(t.kit)[key];
+            if (gm) handleDrumInput(gm);
+        } else {
+            const midi = KEY_MAP[key];
+            if (midi) handlePianoKey(midi);
+        }
     }
 });
 
@@ -754,20 +1136,42 @@ const CLEFS = {
     alto:       { label: '𝄡 Alt (Bratsche)',              bottomStep: -4,  shift: 0 },
     tenor:      { label: '𝄡 Tenor (Cello hoch)',           bottomStep: -6,  shift: 0 },
     bass:       { label: '𝄢 Bass',                        bottomStep: -10, shift: 0 },
+    perc:       { label: 'Schlagzeug',                    bottomStep: 2,   shift: 0 }, // nur für Schlagzeug-Spuren
 };
 const DEFAULT_STAFF = { mode: 'grand', upper: 'treble', lower: 'bass', split: 60 };
-let staffConfig = { ...DEFAULT_STAFF };
+tracks = [newTrack('melodic')];
+activeTrackId = tracks[0].id;
+// staffConfig zeigt immer auf das Notensystem der aktiven Spur
+let staffConfig = tracks[0].staff;
 
 // ev.clef bleibt aus Kompatibilitätsgründen gespeichert: 'treble' = oberes, 'bass' = unteres System
-function staffOf(ev) { return staffConfig.mode === 'single' ? 'upper' : (ev.clef === 'bass' ? 'lower' : 'upper'); }
-function clefOfStaff(staff) { return CLEFS[staff === 'lower' ? staffConfig.lower : staffConfig.upper]; }
-function staffBottomY(staff) { return staff === 'lower' ? LOWER_Y : UPPER_Y; }
-function visibleStaves() { return staffConfig.mode === 'single' ? ['upper'] : ['upper', 'lower']; }
-function autoClef(midi) { return midi < staffConfig.split ? 'bass' : 'treble'; }
+function staffOf(ev) {
+    const t = trackOf(ev);
+    if (t.kind === 'drums' || t.staff.mode === 'single') return 'upper';
+    return ev.clef === 'bass' ? 'lower' : 'upper';
+}
+function clefKeyFor(t, staff) { return t.kind === 'drums' ? 'perc' : (staff === 'lower' ? t.staff.lower : t.staff.upper); }
+function clefOfStaff(staff, t = activeTrack()) { return CLEFS[clefKeyFor(t, staff)]; }
+function staffBottomY(staff, t = activeTrack()) {
+    const L = trackLayout.get(t.id);
+    if (!L) return staff === 'lower' ? LOWER_Y : UPPER_Y;
+    return staff === 'lower' ? L.lowerY : L.upperY;
+}
+function visibleStaves(t = activeTrack()) { return (t.kind === 'drums' || t.staff.mode === 'single') ? ['upper'] : ['upper', 'lower']; }
+function autoClef(midi, t = activeTrack()) { return midi < t.staff.split ? 'bass' : 'treble'; }
 // Automatische Systemwahl – ausser die Note wurde von Hand einem System zugeordnet
-function assignStaff(ev) { if (!ev.staffManual) ev.clef = autoClef(ev.midi); }
+function assignStaff(ev) {
+    const t = trackOf(ev);
+    if (t.kind === 'drums') { ev.clef = 'treble'; return; }
+    if (!ev.staffManual) ev.clef = autoClef(ev.midi, t);
+}
 // Notierte Stufe (berücksichtigt 8va/15ma/8vb des Schlüssels)
-function writtenStep(ev) { return getDiatonicStep(ev.midi - clefOfStaff(staffOf(ev)).shift, ev.acc); }
+function writtenStep(ev) { return getDiatonicStep(ev.midi - CLEFS[clefKeyFor(trackOf(ev), staffOf(ev))].shift, ev.acc); }
+// Position relativ zur untersten Linie des Systems (0 = unterste, 8 = oberste Linie)
+function noteRel(ev) {
+    if (isDrumEv(ev)) return DRUM_PIECES[ev.midi] ? DRUM_PIECES[ev.midi].rel : 4;
+    return writtenStep(ev) - CLEFS[clefKeyFor(trackOf(ev), staffOf(ev))].bottomStep;
+}
 
 const MIN_MIDI = START_MIDI;                 // C2
 const MAX_MIDI = START_MIDI + NUM_KEYS - 1;  // B7
@@ -795,6 +1199,7 @@ function pitchFor(dStep, acc) {
 
 // Welches Zeichen steht vor der Note? Ergibt sich aus Tonhöhe vs. Stammton
 function getAccidentalSymbol(ev) {
+    if (isDrumEv(ev)) return '';
     const diff = ev.midi - diatonicToMidi(getDiatonicStep(ev.midi, ev.acc));
     if (diff === 1) return '♯';
     if (diff === -1) return '♭';
@@ -808,23 +1213,43 @@ function accForKey(midi) {
 
 // Blatt so hoch machen, dass auch sehr hohe Noten (bis B7) vollständig sichtbar sind
 // (rel = Position relativ zur untersten Linie: 0 = unterste, 8 = oberste Linie)
+const trackLayout = new Map(); // Spur-ID -> { top, upperY, lowerY, bottom }
 function computeLayout() {
-    let upperMax = 10, upperMin = 0, lowerMax = 8, lowerMin = -2;
-    events.forEach(ev => {
-        if (ev.isRest) return;
-        const st = staffOf(ev);
-        const rel = writtenStep(ev) - clefOfStaff(st).bottomStep;
-        if (st === 'upper') { upperMax = Math.max(upperMax, rel); upperMin = Math.min(upperMin, rel); }
-        else { lowerMax = Math.max(lowerMax, rel); lowerMin = Math.min(lowerMin, rel); }
+    let y = 0;
+    trackLayout.clear();
+    tracks.forEach((t, i) => {
+        const staves = visibleStaves(t);
+        let upperMax = 10, upperMin = 0, lowerMax = 8, lowerMin = -2;
+        events.forEach(ev => {
+            if (ev.isRest || trackOf(ev) !== t) return;
+            const rel = noteRel(ev);
+            if (staffOf(ev) === 'upper') { upperMax = Math.max(upperMax, rel); upperMin = Math.min(upperMin, rel); }
+            else { lowerMax = Math.max(lowerMax, rel); lowerMin = Math.min(lowerMin, rel); }
+        });
+        // Notenkopf + Hilfslinien (+ Spurname) brauchen Luft nach oben
+        // Schlagzeug: Hälse zeigen nach oben (Hi-Hat, Becken) und brauchen zusätzlich Platz
+        const stemRoom = t.kind === 'drums' ? 26 : 0;
+        const upperY = y + Math.max(i === 0 ? BASE_UPPER_Y : 92, Math.ceil((i === 0 ? 24 : 42) + stemRoom + upperMax * (LINE_GAP / 2)));
+        // Systeme auseinanderschieben, wenn Noten zwischen ihnen sonst kollidieren
+        const lowerY = staves.length > 1 ? upperY + Math.max(STAFF_DISTANCE, (lowerMax - upperMin) * (LINE_GAP / 2) + 50) : upperY;
+        const lastMin = staves.length > 1 ? lowerMin : upperMin;
+        const bottom = lowerY + Math.max(40, -lastMin * (LINE_GAP / 2) + 32);
+        trackLayout.set(t.id, { top: y, upperY, lowerY, bottom });
+        y = bottom;
     });
-    // Notenkopf + Hilfslinien brauchen ca. 24px Luft zum oberen Rand
-    UPPER_Y = Math.max(BASE_UPPER_Y, Math.ceil(24 + upperMax * (LINE_GAP / 2)));
-    // Systeme auseinanderschieben, wenn Noten zwischen ihnen sonst kollidieren
-    LOWER_Y = UPPER_Y + Math.max(STAFF_DISTANCE, (lowerMax - upperMin) * (LINE_GAP / 2) + 50);
-    const single = staffConfig.mode === 'single';
-    SHEET_BOTTOM = single ? UPPER_Y : LOWER_Y;
-    const minRel = single ? upperMin : lowerMin;
-    canvas.height = SHEET_BOTTOM + Math.max(75, -minRel * (LINE_GAP / 2) + 45);
+    const first = trackLayout.get(tracks[0].id), last = trackLayout.get(tracks[tracks.length - 1].id);
+    UPPER_Y = first.upperY;
+    LOWER_Y = first.lowerY;
+    SHEET_BOTTOM = last.lowerY;
+    canvas.height = last.bottom + 35;
+}
+
+function trackAtY(y) {
+    for (const t of tracks) {
+        const L = trackLayout.get(t.id);
+        if (L && y >= L.top && y < L.bottom) return t;
+    }
+    return y < 0 ? tracks[0] : tracks[tracks.length - 1];
 }
 
 function diatonicToMidi(dStep) {
@@ -835,11 +1260,12 @@ function diatonicToMidi(dStep) {
 
 function getEventCoords(ev) {
     const x = LEFT_MARGIN + ev.tick * TICK_PX + (ev.isRest ? 0 : (headOffsets.get(ev.id) || 0));
+    const t = trackOf(ev);
     const staff = staffOf(ev);
-    const bottomY = staffBottomY(staff);
+    const bottomY = staffBottomY(staff, t);
     if (ev.isRest) return { x, y: bottomY - 2 * LINE_GAP, dStep: 0, rel: 4 };
-    const dStep = writtenStep(ev);
-    const rel = dStep - clefOfStaff(staff).bottomStep;
+    const rel = noteRel(ev);
+    const dStep = isDrumEv(ev) ? rel : writtenStep(ev);
     return { x, y: bottomY - rel * (LINE_GAP / 2), dStep, rel };
 }
 
@@ -860,7 +1286,10 @@ let dragInitialStates = new Map();
  * wenn ja, kommt der neue Stand in die Historie. So ist jede Bearbeitung automatisch rückgängig machbar.
  */
 const undoHistory = { stack: [], index: -1, limit: 200 };
-function snapshotState() { return JSON.stringify({ events, staff: staffConfig }); }
+// gesichert werden Noten + Spuren (Name, Art, Notensystem); Klang & Mischpult bleiben beim Rückgängigmachen unverändert
+function snapshotState() {
+    return JSON.stringify({ events, tracks: tracks.map(t => ({ id: t.id, name: t.name, kind: t.kind, staff: t.staff })) });
+}
 function recordHistory() {
     const snap = snapshotState();
     if (undoHistory.stack[undoHistory.index] === snap) return;
@@ -876,7 +1305,16 @@ function restoreHistory(i) {
     undoHistory.index = i;
     const st = JSON.parse(undoHistory.stack[i]);
     events = st.events;
-    setStaffConfig(st.staff);
+    tracks = st.tracks.map(sn => {
+        const t = knownTracks.get(sn.id) || newTrack(sn.kind, { id: sn.id });
+        t.name = sn.name; t.kind = sn.kind; t.staff = { ...sn.staff };
+        return t;
+    });
+    if (!tracks.some(t => t.id === activeTrackId)) activeTrackId = tracks[0].id;
+    staffConfig = activeTrack().staff;
+    applyStaffConfigToUI();
+    renderTracks();
+    renderSoundChips();
     selectedIds = new Set([...selectedIds].filter(id => events.some(e => e.id === id)));
     updateSelectionUI();
     drawSheet();
@@ -897,61 +1335,84 @@ function drawSheet(playTick = -1) {
     canvas.width = Math.max(920, LEFT_MARGIN + totalTicks * TICK_PX + 60);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const staves = visibleStaves();
     const topLineY = UPPER_Y - 4 * LINE_GAP;
+
+    // Aktive Spur dezent hinterlegen (bei mehreren Spuren)
+    if (tracks.length > 1) {
+        const L = trackLayout.get(activeTrack().id);
+        ctx.fillStyle = 'rgba(76, 201, 240, 0.07)';
+        ctx.fillRect(0, L.top + 4, canvas.width, L.bottom - L.top - 8);
+        ctx.fillStyle = '#4cc9f0';
+        ctx.fillRect(0, L.top + 4, 4, L.bottom - L.top - 8);
+    }
 
     // Schreib-Cursor (dezent grün)
     const wx = LEFT_MARGIN + writeTick * TICK_PX;
     ctx.fillStyle = 'rgba(46, 196, 182, 0.18)';
-    ctx.fillRect(wx - 4, UPPER_Y - 80, 8, SHEET_BOTTOM - UPPER_Y + 125);
+    ctx.fillRect(wx - 4, topLineY - 40, 8, SHEET_BOTTOM - topLineY + 85);
 
     // Abspiel-Cursor
     if (playTick >= 0) {
         const px = LEFT_MARGIN + playTick * TICK_PX;
         ctx.strokeStyle = '#4cc9f0';
         ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(px, UPPER_Y - 85); ctx.lineTo(px, SHEET_BOTTOM + 50); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px, topLineY - 45); ctx.lineTo(px, SHEET_BOTTOM + 50); ctx.stroke();
     }
 
-    // Systemlinie links (verbindet beide Systeme beim Klaviersystem)
-    ctx.strokeStyle = '#222';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(20, topLineY); ctx.lineTo(20, SHEET_BOTTOM); ctx.stroke();
-
-    // Je System: 5 Linien + Schlüssel
-    staves.forEach(st => {
-        const by = staffBottomY(st);
-        ctx.strokeStyle = '#222';
-        ctx.lineWidth = 1.15;
-        for (let i = 0; i < 5; i++) {
-            const y = by - i * LINE_GAP;
-            ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(canvas.width - 20, y); ctx.stroke();
-        }
-        drawClef(st === 'lower' ? staffConfig.lower : staffConfig.upper, by);
-    });
-
-    // Taktstriche & Taktnummern
     const tpm = getTicksPerMeasure();
-    for (let t = 0; t <= totalTicks; t += tpm) {
-        const x = LEFT_MARGIN + t * TICK_PX - 10;
-        if (t > 0) {
+    tracks.forEach((t, ti) => {
+        const L = trackLayout.get(t.id);
+        const staves = visibleStaves(t);
+        const tTop = L.upperY - 4 * LINE_GAP;
+
+        // Spurname
+        const audible = isAudible(t);
+        ctx.fillStyle = audible ? (t.id === activeTrackId ? '#1a7fa0' : '#555') : '#a0a0a8';
+        ctx.font = 'bold 11px sans-serif';
+        const suffix = !audible ? ' (stumm)' : (t.solo ? ' (Solo)' : '');
+        ctx.fillText((t.kind === 'drums' ? '🥁 ' : '🎹 ') + t.name + suffix, 22, L.top + (ti === 0 ? 20 : 18));
+
+        // Systemlinie links (verbindet beide Systeme beim Klaviersystem)
+        ctx.strokeStyle = '#222';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(20, tTop); ctx.lineTo(20, L.lowerY); ctx.stroke();
+
+        // Je System: 5 Linien + Schlüssel
+        staves.forEach(st => {
+            const by = staffBottomY(st, t);
+            ctx.strokeStyle = '#222';
+            ctx.lineWidth = 1.15;
+            for (let i = 0; i < 5; i++) {
+                const y = by - i * LINE_GAP;
+                ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(canvas.width - 20, y); ctx.stroke();
+            }
+            drawClef(clefKeyFor(t, st), by);
+        });
+
+        // Taktstriche (alle Spuren im selben Takt)
+        for (let tk = tpm; tk <= totalTicks; tk += tpm) {
+            const x = LEFT_MARGIN + tk * TICK_PX - 10;
             ctx.strokeStyle = '#777';
             ctx.lineWidth = 1.2;
             staves.forEach(st => {
-                const by = staffBottomY(st);
+                const by = staffBottomY(st, t);
                 ctx.beginPath(); ctx.moveTo(x, by - 4 * LINE_GAP); ctx.lineTo(x, by); ctx.stroke();
             });
-            ctx.fillStyle = '#666';
-            ctx.font = '11px sans-serif';
-            ctx.fillText((t / tpm) + 1, x + 3, topLineY - 6);
         }
-    }
 
-    // Viertel-Rasterpunkte
-    ctx.fillStyle = 'rgba(0,0,0,0.06)';
-    for (let t = 0; t < totalTicks; t += 4) {
-        const x = LEFT_MARGIN + t * TICK_PX;
-        staves.forEach(st => ctx.fillRect(x, staffBottomY(st) - 4 * LINE_GAP, 1, 4 * LINE_GAP));
+        // Viertel-Rasterpunkte
+        ctx.fillStyle = 'rgba(0,0,0,0.06)';
+        for (let tk = 0; tk < totalTicks; tk += 4) {
+            const x = LEFT_MARGIN + tk * TICK_PX;
+            staves.forEach(st => ctx.fillRect(x, staffBottomY(st, t) - 4 * LINE_GAP, 1, 4 * LINE_GAP));
+        }
+    });
+
+    // Taktnummern über der ersten Spur
+    ctx.fillStyle = '#666';
+    ctx.font = '11px sans-serif';
+    for (let tk = tpm; tk <= totalTicks; tk += tpm) {
+        ctx.fillText((tk / tpm) + 1, LEFT_MARGIN + tk * TICK_PX - 7, topLineY - 6);
     }
 
     // Events sortieren für Haltebögen
@@ -960,7 +1421,7 @@ function drawSheet(playTick = -1) {
     // Pausen
     sorted.filter(ev => ev.isRest).forEach(ev => {
         const { x, y } = getEventCoords(ev);
-        drawRest(ev, x, y, selectedIds.has(ev.id) ? '#ff9f1c' : (ev.voice === 2 ? '#1d4ed8' : '#111'));
+        drawRest(ev, x, y, selectedIds.has(ev.id) ? '#ff9f1c' : voiceColorOf(ev));
     });
 
     // Noten: als Akkorde mit gemeinsamem Hals zeichnen
@@ -997,21 +1458,22 @@ function computeChordLayout() {
     const groups = new Map();
     events.forEach(ev => {
         if (ev.isRest) return;
-        const key = [ev.tick, ev.voice || 1, staffOf(ev), ev.baseTicks, !!ev.dotted].join('|');
+        const key = [ev.track, ev.tick, ev.voice || 1, staffOf(ev), ev.baseTicks, !!ev.dotted].join('|');
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(ev);
     });
     headOffsets = new Map();
     chordGroups = [...groups.values()].map(notes => {
         const items = notes
-            .map(ev => ({ ev, step: writtenStep(ev), shift: 0 }))
+            .map(ev => ({ ev, step: noteRel(ev), shift: 0 }))
             .sort((a, b) => a.step - b.step || a.ev.midi - b.ev.midi);
         const first = items[0].ev;
-        const mid = clefOfStaff(staffOf(first)).bottomStep + 4; // Mittellinie des Systems
+        const mid = 4; // Mittellinie des Systems
         const lowest = items[0].step, highest = items[items.length - 1].step;
         // Halsrichtung nach der Note, die am weitesten von der Mittellinie entfernt ist
         let stemDown = (highest - mid) >= (mid - lowest);
         if ((first.voice || 1) === 2) stemDown = true;
+        if (isDrumEv(first)) stemDown = (first.voice || 1) === 2; // Schlagzeug: Hände Hals hoch, Füsse Hals runter
 
         const order = stemDown ? [...items].reverse() : items; // vom Halsansatz aus
         for (let i = 1; i < order.length; i++) {
@@ -1028,6 +1490,11 @@ function computeChordLayout() {
 function drawClef(key, y) { // y = unterste Linie
     ctx.fillStyle = '#111';
     ctx.strokeStyle = '#111';
+    if (key === 'perc') { // Schlagzeug-Schlüssel: zwei senkrechte Balken
+        ctx.fillRect(30, y - 30, 4, 20);
+        ctx.fillRect(38, y - 30, 4, 20);
+        return;
+    }
     if (key.startsWith('treble')) {
         ctx.font = '52px serif';
         ctx.fillText('𝄞', 24, y + 4);
@@ -1072,11 +1539,41 @@ function drawLedgerLines(x, rel, bottomY) {
     }
 }
 
+// Farbe nach Stimme; Noten stummer Spuren grau
+function voiceColorOf(ev) {
+    const audible = isAudible(trackOf(ev));
+    if (ev.voice === 2 && !isDrumEv(ev)) return audible ? '#1d4ed8' : '#9aa8d0'; // Schlagzeug: Füsse bleiben schwarz
+    return audible ? '#111' : '#9a9aa2';
+}
+
+function drawNoteHead(x, y, head, hollow, color) {
+    ctx.strokeStyle = color; ctx.fillStyle = color;
+    if (head === 'x') {
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x - 4.5, y - 4.5); ctx.lineTo(x + 4.5, y + 4.5);
+        ctx.moveTo(x + 4.5, y - 4.5); ctx.lineTo(x - 4.5, y + 4.5);
+        ctx.stroke();
+        if (hollow) { ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2); ctx.lineWidth = 1.1; ctx.stroke(); }
+        return;
+    }
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    if (head === 'diamond') {
+        ctx.moveTo(x, y - 5.5); ctx.lineTo(x + 6, y); ctx.lineTo(x, y + 5.5); ctx.lineTo(x - 6, y); ctx.closePath();
+    } else {
+        ctx.ellipse(x, y, 6.5, 4.7, -0.25, 0, Math.PI * 2);
+    }
+    if (hollow) { ctx.fillStyle = '#fdfbf7'; ctx.fill(); ctx.stroke(); ctx.fillStyle = color; }
+    else ctx.fill();
+}
+
 function drawChord(g, sorted) {
     const { items, stemDown } = g;
     const first = items[0].ev;
     const baseX = LEFT_MARGIN + first.tick * TICK_PX;
-    const voiceColor = first.voice === 2 ? '#1d4ed8' : '#111';
+    const voiceColor = voiceColorOf(first);
+    const drums = isDrumEv(first);
     const colorOf = ev => selectedIds.has(ev.id) ? '#ff9f1c' : voiceColor;
     const stemColor = items.every(n => selectedIds.has(n.ev.id)) ? '#ff9f1c' : voiceColor;
     const coords = items.map(n => ({ ...n, ...getEventCoords(n.ev) }));
@@ -1089,12 +1586,13 @@ function drawChord(g, sorted) {
     coords.forEach(c => {
         const color = colorOf(c.ev);
         ctx.strokeStyle = color; ctx.fillStyle = color;
-        drawLedgerLines(c.x, c.rel, staffBottomY(staffOf(c.ev)));
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.ellipse(c.x, c.y, 6.5, 4.7, -0.25, 0, Math.PI * 2);
-        if (isHollow) { ctx.fillStyle = '#fdfbf7'; ctx.fill(); ctx.stroke(); ctx.fillStyle = color; }
-        else ctx.fill();
+        drawLedgerLines(c.x, c.rel, staffBottomY(staffOf(c.ev), trackOf(c.ev)));
+        const piece = drums ? DRUM_PIECES[c.ev.midi] : null;
+        drawNoteHead(c.x, c.y, piece ? piece.head : 'normal', isHollow, color);
+        if (piece && piece.open) { // offene Hi-Hat: kleiner Kreis darüber
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(c.x, c.y - 12, 3, 0, Math.PI * 2); ctx.stroke();
+        }
     });
 
     // Gemeinsamer Hals + Fähnchen (alle ausser 1/1 Ganze)
@@ -1158,7 +1656,7 @@ function drawChord(g, sorted) {
     // Haltebögen je Note
     coords.forEach(c => {
         if (!c.ev.tie) return;
-        const nextSame = sorted.find(n => !n.isRest && n.tick > c.ev.tick && n.midi === c.ev.midi && n.clef === c.ev.clef);
+        const nextSame = sorted.find(n => !n.isRest && n.track === c.ev.track && n.tick > c.ev.tick && n.midi === c.ev.midi && n.clef === c.ev.clef);
         const endX = nextSame ? getEventCoords(nextSame).x : c.x + getEffectiveTicks(c.ev) * TICK_PX;
         const dir = stemDown ? -1 : 1;
         ctx.strokeStyle = colorOf(c.ev);
@@ -1224,6 +1722,7 @@ canvas.addEventListener('mousedown', (e) => {
             selectedIds.clear();
             selectedIds.add(hit.id);
         }
+        if (trackOf(hit).id !== activeTrackId) setActiveTrack(trackOf(hit).id);
         syncToolbarToSelection();
         updateSelectionUI();
 
@@ -1237,6 +1736,7 @@ canvas.addEventListener('mousedown', (e) => {
                     dStep: getDiatonicStep(ev.midi, ev.acc),
                     midi: ev.midi,
                     acc: ev.acc,
+                    rel: ev.isRest ? 4 : noteRel(ev),
                     clef: ev.clef,
                     isRest: ev.isRest
                 });
@@ -1267,7 +1767,12 @@ window.addEventListener('mousemove', (e) => {
             const init = dragInitialStates.get(ev.id);
             if (!init) return;
             ev.tick = Math.max(0, init.tick + dTicks);
-            if (!init.isRest) {
+            if (!init.isRest && isDrumEv(ev)) {
+                // Schlagzeug: senkrecht ziehen wählt das Instrument an der neuen Position
+                const gm = drumPieceForRel(trackOf(ev).kit, init.rel + dSteps);
+                ev.midi = gm;
+                ev.voice = drumVoice(gm);
+            } else if (!init.isRest) {
                 if (e.altKey) {
                     // Alt/Option gedrückt: in Halbtönen verschieben (Schreibweise wie beim Transponieren)
                     const semis = Math.max(MIN_MIDI - init.midi, Math.min(MAX_MIDI - init.midi, dSteps));
@@ -1310,16 +1815,28 @@ window.addEventListener('mouseup', (e) => {
     // Wenn es ein einfacher Klick ins Leere war (kein Rahmen gezogen) -> Neue Note/Pause setzen
     if (dragMode === 'marquee' && movedDist < 5) {
         const tick = Math.max(0, Math.round((pos.x - LEFT_MARGIN) / TICK_PX));
-        const staff = (staffConfig.mode === 'grand' && pos.y > (UPPER_Y + LOWER_Y - 4 * LINE_GAP) / 2) ? 'lower' : 'upper';
-        const clefDef = clefOfStaff(staff);
-        const rel = Math.round((staffBottomY(staff) - pos.y) / (LINE_GAP / 2));
-        const midi = clampMidi(pitchFor(rel + clefDef.bottomStep, currentAcc) + clefDef.shift);
-        // Im Klaviersystem bleibt die Note in dem System, in das geklickt wurde
-        const clef = staffConfig.mode === 'grand' ? (staff === 'lower' ? 'bass' : 'treble') : autoClef(midi);
-        const staffManual = staffConfig.mode === 'grand' && clef !== autoClef(midi);
+        // Spur unter dem Mauszeiger wird aktiv
+        const t = trackAtY(pos.y);
+        if (t.id !== activeTrackId) setActiveTrack(t.id);
+        const L = trackLayout.get(t.id);
+        const staff = (visibleStaves(t).length > 1 && pos.y > (L.upperY + L.lowerY - 4 * LINE_GAP) / 2) ? 'lower' : 'upper';
+        const rel = Math.round((staffBottomY(staff, t) - pos.y) / (LINE_GAP / 2));
+        let midi, clef = 'treble', staffManual = false, voice = currentVoice, acc = currentAcc;
+        if (t.kind === 'drums') {
+            midi = drumPieceForRel(t.kit, rel);
+            voice = drumVoice(midi);
+            acc = 'auto';
+        } else {
+            const clefDef = CLEFS[clefKeyFor(t, staff)];
+            midi = clampMidi(pitchFor(rel + clefDef.bottomStep, currentAcc) + clefDef.shift);
+            // Im Klaviersystem bleibt die Note in dem System, in das geklickt wurde
+            clef = t.staff.mode === 'grand' ? (staff === 'lower' ? 'bass' : 'treble') : autoClef(midi, t);
+            staffManual = t.staff.mode === 'grand' && clef !== autoClef(midi, t);
+        }
 
         const newEv = {
             id: uid(),
+            track: t.id,
             tick: tick,
             midi: midi,
             baseTicks: currentBaseTicks,
@@ -1329,12 +1846,12 @@ window.addEventListener('mouseup', (e) => {
             isRest: currentType === 'rest',
             clef: clef,
             staffManual: staffManual,
-            acc: currentAcc,
-            voice: currentVoice
+            acc: acc,
+            voice: voice
         };
         events.push(newEv);
         writeTick = tick + (chordMode ? 0 : getEffectiveTicks(newEv));
-        if (!newEv.isRest) playTone(midi, 0.3);
+        if (!newEv.isRest) playTone(midi, 0.3, audioCtx, null, t);
     }
 
     dragMode = null;
@@ -1430,6 +1947,7 @@ document.getElementById('tie-btn').onclick = () => {
 document.getElementById('acc-select').onchange = (e) => {
     currentAcc = e.target.value;
     applyToSelected(ev => {
+        if (isDrumEv(ev)) return;
         if (ev.isRest) { ev.acc = currentAcc; return; }
         const step = getDiatonicStep(ev.midi, ev.acc); // Notenlinie bleibt, nur das Vorzeichen ändert sich
         ev.acc = currentAcc;
@@ -1445,7 +1963,7 @@ function previewSelection() {
     const sel = events.filter(ev => selectedIds.has(ev.id) && !ev.isRest);
     if (!sel.length) return;
     const firstTick = Math.min(...sel.map(ev => ev.tick));
-    sel.filter(ev => ev.tick === firstTick).forEach(ev => playTone(ev.midi, 0.35));
+    sel.filter(ev => ev.tick === firstTick).forEach(ev => playTone(ev.midi, 0.35, audioCtx, null, trackOf(ev)));
 }
 
 // Neue Tonhöhe + Schreibweise nach Transposition um 'semis' Halbtöne.
@@ -1461,9 +1979,11 @@ function transposePitch(midi, acc, semis) {
 }
 
 function transposeSelected(semis) {
-    const sel = events.filter(ev => selectedIds.has(ev.id) && !ev.isRest);
+    const sel = events.filter(ev => selectedIds.has(ev.id) && !ev.isRest && !isDrumEv(ev));
     if (!sel.length) {
-        alert('Bitte zuerst Noten auswählen (Klick, Shift+Klick, Rahmen ziehen oder Strg+A).');
+        const onlyDrums = events.some(ev => selectedIds.has(ev.id) && isDrumEv(ev));
+        alert(onlyDrums ? 'Schlagzeug-Noten lassen sich nicht transponieren – zum Ändern des Instruments die Note nach oben/unten ziehen.'
+                        : 'Bitte zuerst Noten auswählen (Klick, Shift+Klick, Rahmen ziehen oder Strg+A).');
         return;
     }
     const outOfRange = sel.some(ev => ev.midi + semis < MIN_MIDI || ev.midi + semis > MAX_MIDI);
@@ -1490,7 +2010,7 @@ document.getElementById('transpose-select').onchange = (e) => {
 // Notensystem: Modus, Schlüssel, Trennpunkt
 const clefUpperSel = document.getElementById('clef-upper');
 const clefLowerSel = document.getElementById('clef-lower');
-Object.entries(CLEFS).forEach(([key, c]) => {
+Object.entries(CLEFS).filter(([key]) => key !== 'perc').forEach(([key, c]) => {
     clefUpperSel.add(new Option(c.label, key));
     clefLowerSel.add(new Option(c.label, key));
 });
@@ -1501,16 +2021,26 @@ function applyStaffConfigToUI() {
     document.getElementById('split-select').value = String(staffConfig.split);
     const grand = staffConfig.mode === 'grand';
     ['clef-lower', 'clef-lower-label', 'split-select', 'split-label'].forEach(id => { document.getElementById(id).hidden = !grand; });
-    document.getElementById('staff-assign').disabled = !grand;
+    const drums = activeTrack().kind === 'drums';
+    document.getElementById('staff-assign').disabled = !grand || drums;
+    const staffBtn = document.getElementById('staff-btn');
+    staffBtn.disabled = drums;
+    staffBtn.title = drums ? 'Schlagzeug-Spuren haben ein festes Schlagzeug-System' : 'Notensystem, Schlüssel & Trennpunkt der aktiven Spur';
+    document.getElementById('staff-dlg-title').textContent = `Notensystem – ${activeTrack().name}`;
     if (typeof renderSegmented === 'function') renderSegmented();
 }
-function setStaffConfig(cfg) {
+function normalizeStaff(cfg) {
     const c = { ...DEFAULT_STAFF, ...(cfg || {}) };
     if (!['grand', 'single'].includes(c.mode)) c.mode = 'grand';
-    if (!CLEFS[c.upper]) c.upper = 'treble';
-    if (!CLEFS[c.lower]) c.lower = 'bass';
+    if (!CLEFS[c.upper] || c.upper === 'perc') c.upper = 'treble';
+    if (!CLEFS[c.lower] || c.lower === 'perc') c.lower = 'bass';
     c.split = clampMidi(parseInt(c.split) || 60);
-    staffConfig = c;
+    return { mode: c.mode, upper: c.upper, lower: c.lower, split: c.split };
+}
+function setStaffConfig(cfg) {
+    const t = activeTrack();
+    t.staff = normalizeStaff(cfg);
+    staffConfig = t.staff;
     applyStaffConfigToUI();
 }
 document.getElementById('staff-mode').onchange = e => { staffConfig.mode = e.target.value; applyStaffConfigToUI(); e.target.blur(); drawSheet(); };
@@ -1525,6 +2055,7 @@ document.getElementById('split-select').onchange = e => {
 document.getElementById('staff-assign').onchange = e => {
     const v = e.target.value;
     applyToSelected(ev => {
+        if (isDrumEv(ev)) return;
         if (v === 'auto') { ev.staffManual = false; if (!ev.isRest) assignStaff(ev); }
         else { ev.clef = v === 'lower' ? 'bass' : 'treble'; ev.staffManual = true; }
     });
@@ -1549,7 +2080,7 @@ document.getElementById('next-beat-btn').onclick = () => {
 
 document.getElementById('add-rest-btn').onclick = () => {
     const r = {
-        id: uid(), tick: writeTick, midi: 60,
+        id: uid(), track: activeTrack().id, tick: writeTick, midi: 60,
         baseTicks: currentBaseTicks, dotted: currentDotted,
         staccato: false, tie: false, isRest: true,
         clef: 'treble', acc: 'auto', voice: currentVoice
@@ -1586,7 +2117,7 @@ const soundVolSliders = {};
         vol.className = 'vol';
         vol.setAttribute('aria-label', `Lautstärke ${snd.label}`);
         vol.addEventListener('input', () => {
-            soundVolumes[snd.id] = vol.value / 100;
+            activeTrack().volumes[snd.id] = vol.value / 100;
             vol.title = `Lautstärke ${snd.label}: ${vol.value} %`;
         });
         vol.addEventListener('change', () => previewSound(snd.id));
@@ -1601,6 +2132,19 @@ const soundVolSliders = {};
 });
 
 function renderSoundChips() {
+    const t = activeTrack();
+    if (!t) return;
+    const drums = t.kind === 'drums';
+    document.getElementById('soundbar-title').innerHTML =
+        `${drums ? 'Kit' : 'Instrumente'} für <b>${escapeHtml(t.name)}</b>`;
+    document.getElementById('sound-chips').hidden = drums;
+    document.getElementById('octave-seg').hidden = drums;
+    document.getElementById('drum-panel').hidden = !drums;
+    document.getElementById('soundbar-hint').textContent = drums
+        ? 'Pad / Taste = Schlag am Schreib-Cursor · Klick ins System = setzen'
+        : 'Klick = zu-/abschalten · Doppelklick = nur dieses · Regler = Lautstärke';
+    if (drums) { renderDrumPanel(t); return; }
+    const activeSounds = t.sounds, soundVolumes = t.volumes, soundOctave = t.octave;
     Object.entries(soundChips).forEach(([id, b]) => {
         const on = activeSounds.includes(id);
         b.classList.toggle('on', on);
@@ -1621,48 +2165,181 @@ function renderSoundChips() {
     });
 }
 
+function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
 // Kurzer Probeton mit genau einem Instrument
 function previewSound(id) {
     if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = activeTrack();
     const bus = audioCtx.createGain();
-    bus.gain.value = 0.8 * (soundVolumes[id] ?? 1);
+    bus.gain.value = 0.8 * (t.volumes[id] ?? 1);
     bus.connect(audioCtx.destination);
-    playSingleTone(id, 72, 0.35, audioCtx, null, bus);
+    playSingleTone(id, 72, 0.35, audioCtx, null, bus, t.octave || 0);
 }
 
 function toggleSound(id) {
-    if (activeSounds.includes(id)) {
-        if (activeSounds.length === 1) { // letztes Instrument nicht abschaltbar
+    const t = activeTrack();
+    if (t.sounds.includes(id)) {
+        if (t.sounds.length === 1) { // letztes Instrument nicht abschaltbar
             const b = soundChips[id];
             b.classList.remove('denied'); void b.offsetWidth; b.classList.add('denied');
             return;
         }
-        activeSounds = activeSounds.filter(x => x !== id);
+        t.sounds = t.sounds.filter(x => x !== id);
     } else {
-        activeSounds = [...activeSounds, id];
+        t.sounds = [...t.sounds, id];
         previewSound(id);
     }
     renderSoundChips();
 }
 
-function setSelectedSounds(list) {
-    const valid = (list || []).filter(v => soundChips[v]);
-    activeSounds = valid.length ? [...new Set(valid)] : ['piano'];
-    renderSoundChips();
+function validSounds(list) {
+    const valid = (list || []).filter(v => SOUNDS.some(x => x.id === v));
+    return valid.length ? [...new Set(valid)] : ['piano'];
 }
-
-function setSoundVolumes(map) {
-    SOUNDS.forEach(x => {
+function normalizeVolumes(map) {
+    return Object.fromEntries(SOUNDS.map(x => {
         const v = map && typeof map[x.id] === 'number' ? map[x.id] : 1;
-        soundVolumes[x.id] = Math.min(1, Math.max(0, v));
-    });
+        return [x.id, Math.min(1, Math.max(0, v))];
+    }));
+}
+function setSelectedSounds(list) {
+    activeTrack().sounds = validSounds(list);
+    renderSoundChips();
+}
+function setSoundVolumes(map) {
+    activeTrack().volumes = normalizeVolumes(map);
+    renderSoundChips();
+}
+function setSoundOctave(n) {
+    activeTrack().octave = [0, 1, 2].includes(n) ? n : 0;
     renderSoundChips();
 }
 
-function setSoundOctave(n) {
-    soundOctave = [0, 1, 2].includes(n) ? n : 0;
-    renderSoundChips();
+/**
+ * SCHLAGZEUG-PANEL: Kit-Auswahl + Pads
+ */
+const kitSeg = document.getElementById('kit-seg');
+Object.entries(DRUM_KITS).forEach(([id, kit]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.kit = id;
+    b.textContent = kit.label;
+    b.addEventListener('click', () => {
+        activeTrack().kit = id;
+        renderSoundChips();
+        playTone(36, 0.3, audioCtx, null, activeTrack());
+        playTone(42, 0.3, audioCtx, audioCtx.currentTime + 0.18, activeTrack());
+        playTone(DRUM_KITS[id].pieces[1], 0.3, audioCtx, audioCtx.currentTime + 0.36, activeTrack());
+        drawSheet();
+    });
+    kitSeg.appendChild(b);
+});
+let renderedPadsKit = null;
+function renderDrumPanel(t) {
+    kitSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.kit === t.kit));
+    if (renderedPadsKit === t.kit) return;
+    renderedPadsKit = t.kit;
+    const pads = document.getElementById('drum-pads');
+    pads.innerHTML = '';
+    DRUM_KITS[t.kit].pieces.forEach((gm, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pad';
+        b.dataset.gm = gm;
+        b.title = `${DRUM_PIECES[gm].name} am Schreib-Cursor setzen`;
+        b.innerHTML = `${DRUM_PIECES[gm].name}${DRUM_KEYS[i] ? ` <kbd>${DRUM_KEYS[i].toUpperCase()}</kbd>` : ''}`;
+        b.addEventListener('click', () => handleDrumInput(gm));
+        pads.appendChild(b);
+    });
 }
+
+/**
+ * SPURLEISTE: auswählen, umbenennen, stumm/solo, Lautstärke, löschen, hinzufügen
+ */
+function setActiveTrack(id) {
+    activeTrackId = id;
+    staffConfig = activeTrack().staff;
+    applyStaffConfigToUI();
+    renderTracks();
+    renderSoundChips();
+    drawSheet();
+}
+function renderTracks() {
+    const list = document.getElementById('track-list');
+    list.innerHTML = '';
+    tracks.forEach(t => {
+        const tab = document.createElement('div');
+        tab.className = 'track-tab' + (t.id === activeTrackId ? ' active' : '') + (isAudible(t) ? '' : ' inaudible');
+        const name = document.createElement('button');
+        name.type = 'button';
+        name.className = 'track-name';
+        name.textContent = (t.kind === 'drums' ? '🥁 ' : '🎹 ') + t.name;
+        name.title = 'Klick: Spur auswählen · Doppelklick: umbenennen';
+        name.addEventListener('click', () => { if (t.id !== activeTrackId) setActiveTrack(t.id); scrollTrackIntoView(t); });
+        name.addEventListener('dblclick', () => {
+            const n = prompt('Name der Spur:', t.name);
+            if (n && n.trim()) { t.name = n.trim().slice(0, 40); renderTracks(); renderSoundChips(); applyStaffConfigToUI(); drawSheet(); }
+        });
+        const mk = (cls, label, title, on, fn) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `track-btn ${cls}` + (on ? ' on' : '');
+            b.textContent = label;
+            b.title = title;
+            b.setAttribute('aria-pressed', String(!!on));
+            b.addEventListener('click', fn);
+            return b;
+        };
+        const mute = mk('mute', 'M', 'Stumm schalten', t.mute, () => { t.mute = !t.mute; renderTracks(); drawSheet(); });
+        const solo = mk('solo', 'S', 'Solo: nur Solo-Spuren sind zu hören', t.solo, () => { t.solo = !t.solo; renderTracks(); drawSheet(); });
+        const vol = document.createElement('input');
+        vol.type = 'range'; vol.min = '0'; vol.max = '100'; vol.step = '5';
+        vol.className = 'track-vol';
+        vol.value = String(Math.round(t.gain * 100));
+        vol.title = `Lautstärke der Spur: ${vol.value} %`;
+        vol.setAttribute('aria-label', `Lautstärke ${t.name}`);
+        vol.addEventListener('input', () => { t.gain = vol.value / 100; vol.title = `Lautstärke der Spur: ${vol.value} %`; });
+        const del = mk('del', '✕', tracks.length > 1 ? 'Spur löschen' : 'Die letzte Spur kann nicht gelöscht werden', false, () => deleteTrack(t.id));
+        del.disabled = tracks.length === 1;
+        tab.append(name, mute, solo, vol, del);
+        list.appendChild(tab);
+    });
+}
+function addTrack(kind) {
+    const t = newTrack(kind, kind === 'melodic' ? { staff: { ...DEFAULT_STAFF, mode: 'single' } } : {});
+    tracks.push(t);
+    setActiveTrack(t.id);
+    scrollTrackIntoView(t);
+}
+// Spur im (scrollbaren) Notenblatt sichtbar machen
+function scrollTrackIntoView(t) {
+    const L = trackLayout.get(t.id);
+    const box = document.getElementById('sheet-container');
+    if (!L) return;
+    const offset = canvas.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    const top = offset + L.top, bottom = offset + L.bottom;
+    if (top < box.scrollTop) box.scrollTop = top;
+    else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = Math.max(top, bottom - box.clientHeight);
+}
+function deleteTrack(id) {
+    if (tracks.length === 1) return;
+    const t = trackById(id);
+    const count = events.filter(ev => ev.track === id).length;
+    if (count && !confirm(`Spur „${t.name}“ mit ${count} Noten löschen?\n\nDas lässt sich mit Strg+Z rückgängig machen.`)) return;
+    events = events.filter(ev => ev.track !== id);
+    selectedIds = new Set([...selectedIds].filter(sid => events.some(e => e.id === sid)));
+    const idx = tracks.indexOf(t);
+    tracks = tracks.filter(x => x !== t);
+    if (activeTrackId === id) activeTrackId = tracks[Math.max(0, idx - 1)].id;
+    updateSelectionUI();
+    setActiveTrack(activeTrackId);
+}
+document.getElementById('add-track-btn').onclick = () => addTrack('melodic');
+document.getElementById('add-drum-btn').onclick = () => addTrack('drums');
+renderTracks();
 document.querySelectorAll('#octave-seg button').forEach(b => {
     b.addEventListener('click', () => { setSoundOctave(parseInt(b.dataset.oct)); previewSound(getSelectedSounds()[0]); });
 });
@@ -1744,7 +2421,8 @@ document.querySelectorAll('dialog.dlg').forEach(d => {
  */
 function buildPlayableNotes(bpm) {
     const secPerTick = (60 / bpm) / 8; // 8 Ticks = 1 Viertelnote (32 Ticks = 1/1)
-    const sorted = [...events].filter(e => !e.isRest).sort((a, b) => a.tick - b.tick);
+    const audible = new Set(tracks.filter(isAudible).map(t => t.id));
+    const sorted = [...events].filter(e => !e.isRest && audible.has(trackOf(e).id)).sort((a, b) => a.tick - b.tick);
     const consumed = new Set();
     const out = [];
 
@@ -1754,7 +2432,7 @@ function buildPlayableNotes(bpm) {
         let curr = ev;
         while (curr.tie) {
             const expected = curr.tick + getEffectiveTicks(curr);
-            const nxt = sorted.find(n => !consumed.has(n.id) && n.midi === curr.midi && n.clef === curr.clef && Math.abs(n.tick - expected) <= 1);
+            const nxt = sorted.find(n => !consumed.has(n.id) && n.track === curr.track && n.midi === curr.midi && n.clef === curr.clef && Math.abs(n.tick - expected) <= 1);
             if (nxt) {
                 consumed.add(nxt.id);
                 ticks += getEffectiveTicks(nxt);
@@ -1762,7 +2440,7 @@ function buildPlayableNotes(bpm) {
             } else break;
         }
         let durSec = ticks * secPerTick * (ev.staccato ? 0.42 : 0.92);
-        out.push({ startSec: ev.tick * secPerTick, durSec, midi: ev.midi, ticks, startTick: ev.tick });
+        out.push({ startSec: ev.tick * secPerTick, durSec, midi: ev.midi, ticks, startTick: ev.tick, track: trackOf(ev).id });
     });
     return { notes: out, secPerTick };
 }
@@ -1784,8 +2462,9 @@ function startPlayback() {
     const now = audioCtx.currentTime + 0.05;
     playStartTime = now;
 
+    const buses = makeMixBuses(audioCtx);
     notes.forEach(n => {
-        playTone(n.midi, n.durSec, audioCtx, now + n.startSec);
+        playTone(n.midi, n.durSec, audioCtx, now + n.startSec, trackById(n.track), buses.get(n.track));
     });
 
     function animate() {
@@ -1825,25 +2504,25 @@ document.getElementById('clear-btn').onclick = () => {
 };
 
 /**
- * 8. SPEICHERN & ABWÄRTSKOMPATIBLES LADEN (v4, v5, v6)
+ * 8. SPEICHERN & ABWÄRTSKOMPATIBLES LADEN (v4 – v8)
  */
 document.getElementById('save-json-btn').onclick = () => {
     const data = {
-        version: 7, // ab v7: Vorzeichen sind in 'midi' enthalten
+        version: 8, // ab v8: mehrere Spuren (tracks), jede Note mit 'track'
         bpm: document.getElementById('bpm-input').value,
-        sounds: getSelectedSounds(),
-        sound: getSelectedSounds()[0], // für ältere Versionen
-
         meter: document.getElementById('meter-select').value,
-        octave: soundOctave,
-        soundVolumes: soundVolumes,
-        staff: staffConfig,
+        tracks: tracks.map(t => ({
+            id: t.id, name: t.name, kind: t.kind,
+            sounds: t.sounds, soundVolumes: t.volumes, octave: t.octave,
+            kit: t.kit, staff: t.staff,
+            mute: t.mute, solo: t.solo, volume: t.gain
+        })),
         events: events
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'mein-song-v6.json';
+    a.download = 'mein-song.json';
     a.click();
 };
 
@@ -1857,11 +2536,31 @@ document.getElementById('file-input').onchange = (e) => {
         try {
             const data = JSON.parse(ev.target.result);
             if (data.bpm) document.getElementById('bpm-input').value = data.bpm;
-            setStaffConfig(data.staff); // ältere Dateien: Standard-Klaviersystem
-            const loadedSounds = Array.isArray(data.sounds) ? data.sounds : (data.sound ? [data.sound] : null);
-            if (loadedSounds) setSelectedSounds(loadedSounds);
-            setSoundOctave(data.octave);
-            setSoundVolumes(data.soundVolumes);
+            // Spuren: v8 speichert 'tracks'; ältere Dateien werden zu einer Instrumenten-Spur
+            if (Array.isArray(data.tracks) && data.tracks.length) {
+                tracks = data.tracks.map(raw => newTrack(raw.kind === 'drums' ? 'drums' : 'melodic', {
+                    id: String(raw.id || ('t' + uid())),
+                    name: String(raw.name || (raw.kind === 'drums' ? 'Schlagzeug' : 'Instrument')).slice(0, 40),
+                    sounds: validSounds(raw.sounds),
+                    volumes: normalizeVolumes(raw.soundVolumes),
+                    octave: [0, 1, 2].includes(raw.octave) ? raw.octave : 0,
+                    kit: DRUM_KITS[raw.kit] ? raw.kit : 'rock',
+                    staff: normalizeStaff(raw.staff),
+                    mute: !!raw.mute, solo: !!raw.solo,
+                    gain: typeof raw.volume === 'number' ? Math.min(1, Math.max(0, raw.volume)) : 1
+                }));
+            } else {
+                const loadedSounds = Array.isArray(data.sounds) ? data.sounds : (data.sound ? [data.sound] : null);
+                tracks = [newTrack('melodic', {
+                    name: 'Instrument 1',
+                    sounds: validSounds(loadedSounds),
+                    volumes: normalizeVolumes(data.soundVolumes),
+                    octave: [0, 1, 2].includes(data.octave) ? data.octave : 0,
+                    staff: normalizeStaff(data.staff) // ältere Dateien: Standard-Klaviersystem
+                })];
+            }
+            activeTrackId = tracks[0].id;
+            staffConfig = tracks[0].staff;
             // Taktart: v5/v6 speichern 'meter', v4 speichert 'timeSig'
             const meterSelect = document.getElementById('meter-select');
             const meter = data.meter || data.timeSig;
@@ -1882,8 +2581,10 @@ document.getElementById('file-input').onchange = (e) => {
                     : typeof item.startTick === 'number' ? item.startTick
                     : (typeof item.step === 'number' ? item.step * 8 : 0);
                 const baseTicks = item.baseTicks || item.durationTicks || 8;
+                const trackId = tracks.some(t => t.id === String(item.track)) ? String(item.track) : tracks[0].id;
                 return {
                     id: (item.id !== undefined && item.id !== null) ? String(item.id) : uid(),
+                    track: trackId,
                     tick: tick,
                     midi: midi,
                     baseTicks: baseTicks,
@@ -1891,7 +2592,7 @@ document.getElementById('file-input').onchange = (e) => {
                     staccato: !!item.staccato,
                     tie: !!item.tie,
                     isRest: isRest,
-                    clef: item.clef === 'bass' || item.clef === 'treble' ? item.clef : autoClef(midi),
+                    clef: item.clef === 'bass' || item.clef === 'treble' ? item.clef : autoClef(midi, trackById(trackId)),
                     staffManual: !!item.staffManual,
                     acc: item.acc || item.accidental || 'auto',
                     voice: item.voice || 1
@@ -1912,6 +2613,9 @@ document.getElementById('file-input').onchange = (e) => {
             selectedIds.clear();
             writeTick = events.reduce((m, x) => Math.max(m, x.tick + getEffectiveTicks(x)), 0);
             updateSelectionUI();
+            applyStaffConfigToUI();
+            renderTracks();
+            renderSoundChips();
             drawSheet();
         } catch (err) {
             alert('Fehler beim Laden der Datei: ' + err.message);
@@ -1937,7 +2641,8 @@ document.getElementById('export-audio-btn').onclick = async () => {
 
     const sampleRate = 44100;
     const offCtx = new OfflineAudioContext(1, Math.ceil(sampleRate * totalDur), sampleRate);
-    notes.forEach(n => playTone(n.midi, n.durSec, offCtx, n.startSec));
+    const buses = makeMixBuses(offCtx);
+    notes.forEach(n => playTone(n.midi, n.durSec, offCtx, n.startSec, trackById(n.track), buses.get(n.track)));
 
     const buf = await offCtx.startRendering();
     const wav = audioBufferToWav(buf);
