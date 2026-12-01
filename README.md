@@ -9,10 +9,11 @@ Alternativ `index.html` herunterladen und lokal im Browser öffnen (Chrome, Edge
 ## Funktionen
 
 ### Klänge
-- **9 Sounds:** Grand Piano, E-Piano (Rhodes), Retro Synth, Kirchenorgel, Glockenspiel, Synth-Glocke (FM), Marimba, Akustikgitarre, Streicher
-- **Layering:** Im Sound-Feld lassen sich mehrere Sounds gleichzeitig auswählen. Ein Klick schaltet einen Sound an oder aus. Alle gewählten Sounds spielen dann jede Note zusammen.
-- **Klang-Oktave:** Spielt alles 1 oder 2 Oktaven höher. Das Notenbild ändert sich dabei nicht.
-- **WAV-Export** des ganzen Stücks
+- **9 Instrumente** in der Instrumenten-Leiste, nach Familien gruppiert: Piano, E-Piano, Orgel (Tasten) · Glockenspiel, Marimba (Mallets) · Retro Synth, Synth-Glocke (Synth) · Gitarre, Streicher (Saiten)
+- **Layering:** Ein Klick schaltet ein Instrument zu oder ab, ein Doppelklick spielt nur dieses Instrument. Alle eingeschalteten Instrumente spielen jede Note zusammen. Beim Zuschalten erklingt ein kurzer Probeton.
+- **Lautstärke pro Instrument:** Jedes eingeschaltete Instrument hat einen eigenen Regler.
+- **Klang-Oktave** (Normal / +1 / +2): Spielt alles 1 oder 2 Oktaven höher. Das Notenbild ändert sich dabei nicht.
+- **WAV-Export** des ganzen Stücks (Menü **Datei**)
 
 ### Noten schreiben
 - Eingabe über die Klaviertasten, die Computertastatur (A–L, W/E/T/Y/U/O für die schwarzen Tasten) oder per Klick ins Notenblatt
@@ -25,15 +26,20 @@ Alternativ `index.html` herunterladen und lokal im Browser öffnen (Chrome, Edge
 - Auswahl per Klick, Shift+Klick, Rahmen ziehen oder **Strg+A**
 - Ausgewählte Noten per Drag & Drop verschieben, entlang der Notenlinien oder mit **Alt** in Halbtönen
 - **Transponieren** über das Menü: ±½ Ton, ±1 Ton, ±½ Oktave (Tritonus), ±1 Oktave. Die Schreibweise wird dabei sinnvoll gewählt, zum Beispiel H + 1 Ton = C♯ und B + 1 Ton = C.
+- **Rückgängig / Wiederholen** (↶ ↷ oder Strg+Z / Strg+Y) für alle Änderungen an Noten und Notensystem, auch für Laden und „Alles löschen“
+- **Alles löschen** im Menü **Datei**, mit Rückfrage
 
 ### Notensystem
+Die Einstellungen liegen im Fenster **⚙ Notensystem**:
 - **Klaviersystem** (2 Systeme) oder **Einzelsystem**
 - **Schlüssel pro System:** Violin, Bass, Alt, Tenor, Violin 8va, Violin 15ma (Glockenspiel), Violin 8vb (Gitarre). Der Schlüssel ändert nur die Darstellung, gespielt wird immer die echte Tonhöhe.
 - **Trennpunkt** (C3–C5): Bis hierhin kommen Noten automatisch ins untere System.
-- **System: Auto / Oben / Unten:** ordnet ausgewählte Noten fest einem System zu
+- **System: Auto / Oben / Unten** (in der Werkzeugleiste): ordnet ausgewählte Noten fest einem System zu
 - Das Notenblatt wächst bei sehr hohen oder tiefen Noten automatisch mit.
 
 ## Tastenkürzel
+
+Die Übersicht gibt es auch in der App über **?**.
 
 | Taste | Funktion |
 |---|---|
@@ -44,17 +50,20 @@ Alternativ `index.html` herunterladen und lokal im Browser öffnen (Chrome, Edge
 | Alt + Ziehen | in Halbtönen verschieben |
 | Strg/Cmd + A | alle Noten auswählen |
 | Entf / Backspace | Auswahl löschen |
+| Strg/Cmd + Z | Rückgängig |
+| Strg/Cmd + Y oder Strg/Cmd + Shift + Z | Wiederholen |
+| ? | Hilfe & Tastenkürzel |
 
 ## Dateiformat (JSON)
 
-Mit **💾 Speichern** wird eine JSON-Datei erzeugt, **📂 Laden** öffnet sie wieder. Ältere Formate werden automatisch umgewandelt:
+Im Menü **Datei** erzeugt **💾 Speichern** eine JSON-Datei, **📂 Laden** öffnet sie wieder. Ältere Formate werden automatisch umgewandelt:
 
 | Version | Merkmale | Hinweis beim Laden |
 |---|---|---|
 | v4 | `items` mit `startTick`, Taktart in `timeSig` | wird umgewandelt |
 | v5 | `events` mit `tick`, keine Versionsnummer | unverändert |
 | v6 | wie v5, `version: 6` | Vorzeichen wurden in v6 nur angezeigt, aber nicht gespielt. Beim Laden wird die Tonhöhe passend zum Vorzeichen angepasst. |
-| v7 | aktuelles Format | zusätzlich `sounds` (Layering), `octave` (Klang-Oktave), `staff` (Notensystem) und `staffManual` pro Note |
+| v7 | aktuelles Format | zusätzlich `sounds` (Layering), `soundVolumes` (Lautstärke je Instrument, 0–1), `octave` (Klang-Oktave), `staff` (Notensystem) und `staffManual` pro Note. Fehlende Felder bekommen Standardwerte. |
 
 Zeiteinheit: 1 Tick = 1/32-Note (Viertel = 8 Ticks). `midi` ist immer die klingende Tonhöhe.
 

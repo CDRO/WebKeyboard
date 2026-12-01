@@ -24,14 +24,60 @@
             display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
             background: var(--panel); padding: 10px 14px; border-radius: 8px;
         }
-        h1 { margin: 0; font-size: 1.15rem; margin-right: auto; color: var(--accent); }
+        h1 { margin: 0; font-size: 1.1rem; color: var(--accent); white-space: nowrap; }
+        .hdr-left, .hdr-right { flex: 1 1 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .hdr-right { justify-content: flex-end; }
+        .field { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #c8c8d4; }
+        #bpm-input { width: 64px; }
+        .play-btn { min-width: 118px; font-size: 0.9rem; padding: 7px 14px; }
+        .icon-btn { min-width: 32px; padding: 6px 8px; font-weight: 700; }
+        button:disabled { opacity: 0.4; cursor: default; }
+        button:disabled:hover { background: #3a3a48; }
+        /* Datei-Menü */
+        .menu { position: relative; }
+        .menu-items {
+            position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 230px;
+            background: #2f2f3b; border: 1px solid #50505f; border-radius: 8px; padding: 6px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.45); display: flex; flex-direction: column; gap: 2px;
+        }
+        .menu-items[hidden] { display: none; }
+        .menu-items button { background: transparent; border: none; text-align: left; padding: 8px 10px; border-radius: 5px; }
+        .menu-items button:hover { background: #40404f; }
+        .menu-items small { color: #9a9aac; }
+        .menu-items hr { border: none; border-top: 1px solid #4a4a5a; margin: 4px 2px; width: auto; }
+        .menu-items .menu-danger { color: #ff7b86; }
+        .menu-items .menu-danger:hover { background: rgba(230,57,70,0.18); }
+        /* Dialoge */
+        dialog.dlg {
+            background: var(--panel); color: var(--text); border: 1px solid #50505f; border-radius: 12px;
+            padding: 18px 22px; max-width: min(560px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        dialog.dlg::backdrop { background: rgba(10,10,16,0.55); }
+        dialog.dlg h2 { margin: 0 0 14px; font-size: 1.05rem; color: var(--accent); }
+        .dlg-grid { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; }
+        .dlg-grid label { font-size: 0.85rem; color: #c8c8d4; }
+        .dlg-grid [hidden] { display: none; }
+        .dlg-note { font-size: 0.78rem; color: #a9a9b8; line-height: 1.45; margin: 14px 0 0; }
+        .dlg-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+        table.keys { border-collapse: collapse; font-size: 0.84rem; width: 100%; }
+        table.keys th { text-align: left; color: var(--accent); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 12px 0 4px; }
+        table.keys td { padding: 4px 10px 4px 0; border-bottom: 1px solid #383846; vertical-align: top; }
+        table.keys td:first-child { white-space: nowrap; color: #d6d6e0; }
+        kbd { background: #3a3a48; border: 1px solid #55556a; border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; font-size: 0.78rem; font-family: inherit; }
+        /* Werkzeugleiste */
+        .tool-group { display: flex; align-items: center; gap: 6px; padding-left: 10px; border-left: 1px solid #3f3f4d; }
+        .tool-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: #9a9aac; }
+        .segmented.disabled { opacity: 0.4; pointer-events: none; }
+        .segmented button.active-tool { background: var(--accent); color: #000; font-weight: 600; }
+        #duration-btns button { padding: 3px 9px; line-height: 0; }
+        #duration-btns svg { width: 16px; height: 22px; }
         .toolbar {
             display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
             background: var(--subpanel); padding: 8px 14px; border-radius: 8px;
             border: 1px solid #3a3a48;
         }
         .control-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-        #clef-upper, #clef-lower { max-width: 175px; }
+        #clef-upper, #clef-lower { max-width: 100%; }
         /* Sound-Leiste: Instrumente als Schalter, gruppiert */
         .soundbar {
             display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between;
@@ -52,6 +98,10 @@
         .chip.on .dot { background: #000; border-color: #000; }
         .chip.on:hover { background: #3db8df; }
         .chip.denied { animation: shake 0.25s; }
+        .chip-wrap { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; }
+        .chip-wrap.on { background: rgba(76, 201, 240, 0.12); padding-right: 10px; }
+        .chip-wrap .vol { width: 64px; accent-color: var(--accent); cursor: pointer; }
+        .chip-wrap .vol[hidden] { display: none; }
         @keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
         .soundbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
         .soundbar-hint { font-size: 0.72rem; color: #8a8a9c; }
@@ -114,50 +164,93 @@
 <body>
 
 <header>
+    <div class="hdr-left">
+        <button id="play-btn" class="primary play-btn" title="Abspielen / Stopp (Leertaste)">▶ Abspielen</button>
+        <label class="field">BPM
+            <input type="number" id="bpm-input" value="120" min="40" max="240">
+        </label>
+        <label class="field">Takt
+            <select id="meter-select">
+                <option value="4/4">4/4</option>
+                <option value="3/4">3/4</option>
+                <option value="2/4">2/4</option>
+                <option value="6/8">6/8</option>
+            </select>
+        </label>
+    </div>
     <h1>🎹 Web-Keyboard Studio</h1>
-    <div class="control-group">
-        <label>Notensystem:</label>
-        <select id="staff-mode" title="Ein oder zwei Notensysteme">
-            <option value="grand">Klaviersystem (2)</option>
-            <option value="single">Einzelsystem (1)</option>
-        </select>
-        <select id="clef-upper" title="Schlüssel oberes System"></select>
-        <select id="clef-lower" title="Schlüssel unteres System"></select>
-        <select id="split-select" title="Trennpunkt: Noten unterhalb kommen automatisch ins untere System">
-            <option value="48">Trennung C3</option>
-            <option value="52">Trennung E3</option>
-            <option value="55">Trennung G3</option>
-            <option value="57">Trennung A3</option>
-            <option value="60" selected>Trennung C4</option>
-            <option value="64">Trennung E4</option>
-            <option value="67">Trennung G4</option>
-            <option value="72">Trennung C5</option>
-        </select>
-    </div>
-    <div class="control-group">
-        <label>Takt:</label>
-        <select id="meter-select">
-            <option value="4/4">4/4</option>
-            <option value="3/4">3/4</option>
-            <option value="2/4">2/4</option>
-            <option value="6/8">6/8</option>
-        </select>
-    </div>
-    <div class="control-group">
-        <label>BPM:</label>
-        <input type="number" id="bpm-input" value="120" min="40" max="240" style="width: 60px;">
-    </div>
-    <div class="control-group">
-        <button id="play-btn" class="primary">▶ Start (Leertaste)</button>
-        <button id="clear-btn" class="danger">🗑 Alles löschen</button>
-    </div>
-    <div class="control-group">
-        <button id="save-json-btn">💾 Speichern</button>
-        <button id="load-json-btn">📂 Laden (v4–v7)</button>
-        <input type="file" id="file-input" accept=".json" style="display:none">
-        <button id="export-audio-btn" class="primary">⬇ WAV Export</button>
+    <div class="hdr-right">
+        <button id="staff-btn" title="Notensystem, Schlüssel & Trennpunkt">⚙ Notensystem</button>
+        <div class="menu" id="file-menu">
+            <button id="file-menu-btn" aria-haspopup="menu" aria-expanded="false">📁 Datei ▾</button>
+            <div class="menu-items" id="file-menu-items" role="menu" hidden>
+                <button id="save-json-btn" role="menuitem">💾 Speichern (JSON)</button>
+                <button id="load-json-btn" role="menuitem">📂 Laden … <small>(v4–v7)</small></button>
+                <button id="export-audio-btn" role="menuitem">⬇ Als WAV exportieren</button>
+                <hr>
+                <button id="clear-btn" role="menuitem" class="menu-danger">🗑 Alles löschen …</button>
+            </div>
+            <input type="file" id="file-input" accept=".json" hidden>
+        </div>
+        <button id="help-btn" class="icon-btn" title="Hilfe & Tastenkürzel (?)" aria-label="Hilfe">?</button>
     </div>
 </header>
+
+<dialog id="staff-dialog" class="dlg" aria-labelledby="staff-dlg-title">
+    <h2 id="staff-dlg-title">Notensystem</h2>
+    <div class="dlg-grid">
+        <label for="staff-mode">Systeme</label>
+        <select id="staff-mode">
+            <option value="grand">Klaviersystem (2 Systeme)</option>
+            <option value="single">Einzelsystem (1 System)</option>
+        </select>
+        <label for="clef-upper" id="clef-upper-label">Schlüssel oben</label>
+        <select id="clef-upper"></select>
+        <label for="clef-lower" id="clef-lower-label">Schlüssel unten</label>
+        <select id="clef-lower"></select>
+        <label for="split-select" id="split-label">Trennpunkt</label>
+        <select id="split-select">
+            <option value="48">C3</option>
+            <option value="52">E3</option>
+            <option value="55">G3</option>
+            <option value="57">A3</option>
+            <option value="60" selected>C4 (Standard)</option>
+            <option value="64">E4</option>
+            <option value="67">G4</option>
+            <option value="72">C5</option>
+        </select>
+    </div>
+    <p class="dlg-note">Der Schlüssel ändert nur das Notenbild – gespielt wird immer die echte Tonhöhe
+        (15ma = klingt 2 Oktaven höher als notiert). Noten unterhalb des Trennpunkts kommen automatisch
+        ins untere System, ausser sie wurden mit <b>System: Oben/Unten</b> fest zugeordnet.</p>
+    <div class="dlg-actions"><button class="primary" data-close>Fertig</button></div>
+</dialog>
+
+<dialog id="help-dialog" class="dlg" aria-labelledby="help-dlg-title">
+    <h2 id="help-dlg-title">Hilfe & Tastenkürzel</h2>
+    <table class="keys">
+        <tr><th colspan="2">Abspielen & Eingabe</th></tr>
+        <tr><td><kbd>Leertaste</kbd></td><td>Abspielen / Stopp</td></tr>
+        <tr><td><kbd>A</kbd>–<kbd>L</kbd>, <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>O</kbd></td><td>Klaviertasten C4–D5</td></tr>
+        <tr><td>Klick ins Notenblatt</td><td>Note/Pause an dieser Stelle setzen</td></tr>
+        <tr><th colspan="2">Auswählen & Bearbeiten</th></tr>
+        <tr><td>Klick · <kbd>Shift</kbd>+Klick · Rahmen ziehen</td><td>Noten auswählen</td></tr>
+        <tr><td><kbd>Strg</kbd>+<kbd>A</kbd></td><td>Alle Noten auswählen</td></tr>
+        <tr><td>Ziehen</td><td>Verschieben (entlang der Notenlinien)</td></tr>
+        <tr><td><kbd>Alt</kbd>+Ziehen</td><td>In Halbtönen verschieben</td></tr>
+        <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Auswahl ½ Ton höher / tiefer</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></td><td>Auswahl 1 Oktave höher / tiefer</td></tr>
+        <tr><td><kbd>Entf</kbd> / <kbd>⌫</kbd></td><td>Auswahl löschen</td></tr>
+        <tr><td><kbd>Strg</kbd>+<kbd>Z</kbd></td><td>Rückgängig</td></tr>
+        <tr><td><kbd>Strg</kbd>+<kbd>Y</kbd> / <kbd>Strg</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Wiederholen</td></tr>
+        <tr><td><kbd>?</kbd></td><td>Diese Hilfe</td></tr>
+        <tr><th colspan="2">Instrumente</th></tr>
+        <tr><td>Klick / Doppelklick</td><td>Instrument zu-/abschalten / nur dieses Instrument</td></tr>
+        <tr><td>Regler am Instrument</td><td>Lautstärke dieses Instruments</td></tr>
+    </table>
+    <p class="dlg-note">Auf dem Mac statt <kbd>Strg</kbd> die Taste <kbd>⌘</kbd> und statt <kbd>Alt</kbd> die Taste <kbd>⌥</kbd>.</p>
+    <div class="dlg-actions"><button class="primary" data-close>Schliessen</button></div>
+</dialog>
 
 <section class="soundbar" aria-label="Sounds">
     <div id="sound-chips" class="sound-groups"></div>
@@ -168,57 +261,73 @@
             <button type="button" data-oct="1" role="radio">+1 Okt.</button>
             <button type="button" data-oct="2" role="radio">+2 Okt.</button>
         </div>
-        <span class="soundbar-hint">Klick = zu-/abschalten · Doppelklick = nur dieser</span>
+        <span class="soundbar-hint">Klick = zu-/abschalten · Doppelklick = nur dieses · Regler = Lautstärke</span>
     </div>
 </section>
 
 <div class="toolbar">
-    <div class="control-group">
-        <button id="mode-note-btn" class="active-tool">🎵 Note</button>
-        <button id="mode-rest-btn">𝄽 Pause</button>
+    <div class="segmented" aria-label="Eingabe">
+        <button id="mode-note-btn" class="active-tool" title="Noten setzen">Note</button>
+        <button id="mode-rest-btn" title="Pausen setzen">Pause</button>
     </div>
-    <div class="divider"></div>
-    <div class="control-group" id="duration-btns">
-        <button data-ticks="32">1/1 Ganze</button>
-        <button data-ticks="16">1/2 Weiss</button>
-        <button data-ticks="8" class="active-tool">1/4 Volle</button>
-        <button data-ticks="4">1/8</button>
-        <button data-ticks="2">1/16</button>
-        <button data-ticks="1">1/32</button>
+    <div class="segmented" id="duration-btns" aria-label="Notenwert">
+        <button data-ticks="32" title="Ganze (1/1)"></button>
+        <button data-ticks="16" title="Halbe (1/2)"></button>
+        <button data-ticks="8" class="active-tool" title="Viertel (1/4)"></button>
+        <button data-ticks="4" title="Achtel (1/8)"></button>
+        <button data-ticks="2" title="Sechzehntel (1/16)"></button>
+        <button data-ticks="1" title="Zweiunddreissigstel (1/32)"></button>
     </div>
-    <div class="divider"></div>
-    <div class="control-group">
-        <button id="dot-btn" title="Punktierte Note/Pause (1.5x Länge)"><b>.</b> Punktiert</button>
-        <button id="staccato-btn" title="Staccato-Punkt (kurz & abgesetzt)"><b>·</b> Staccato</button>
-        <button id="tie-btn" title="Haltebogen zur nächsten gleichen Note"><b>⌒</b> Halten</button>
+    <div class="tool-group">
+        <button id="dot-btn" title="Punktiert (1,5× Länge)"><b>.</b> Punktiert</button>
+        <button id="staccato-btn" title="Staccato (kurz & abgesetzt)">· Staccato</button>
+        <button id="tie-btn" title="Haltebogen zur nächsten gleichen Note">⌒ Halten</button>
     </div>
-    <div class="divider"></div>
-    <div class="control-group">
-        <label>Vorzeichen:</label>
-        <select id="acc-select">
+    <div class="tool-group">
+        <span class="tool-label">Vorzeichen</span>
+        <div class="segmented" data-for="acc-select">
+            <button data-v="auto" title="Automatisch">Auto</button>
+            <button data-v="sharp" title="Kreuz">♯</button>
+            <button data-v="flat" title="B">♭</button>
+            <button data-v="natural" title="Auflösungszeichen">♮</button>
+        </div>
+        <select id="acc-select" hidden>
             <option value="auto">Auto</option>
-            <option value="sharp">♯ Kreuz</option>
-            <option value="flat">♭ B</option>
-            <option value="natural">♮ Auflös.</option>
-        </select>
-        <select id="staff-assign" title="Ausgewählte Noten einem System zuordnen">
-            <option value="auto">System: Auto</option>
-            <option value="upper">System: Oben</option>
-            <option value="lower">System: Unten</option>
-        </select>
-        <select id="voice-select">
-            <option value="1">Stimme 1</option>
-            <option value="2">Stimme 2</option>
+            <option value="sharp">♯</option>
+            <option value="flat">♭</option>
+            <option value="natural">♮</option>
         </select>
     </div>
-    <div class="divider"></div>
-    <div class="control-group">
-        <button id="chord-btn" title="Mehrere Töne auf selben Schlag setzen">🎹 Akkord</button>
-        <button id="next-beat-btn" title="Schreib-Cursor weiter">➡ Nächster Schlag</button>
-        <button id="add-rest-btn">+ Pause setzen</button>
+    <div class="tool-group">
+        <span class="tool-label">Stimme</span>
+        <div class="segmented" data-for="voice-select">
+            <button data-v="1" title="Stimme 1 (schwarz)">1</button>
+            <button data-v="2" title="Stimme 2 (blau, Hals nach unten)">2</button>
+        </div>
+        <select id="voice-select" hidden>
+            <option value="1">1</option>
+            <option value="2">2</option>
+        </select>
     </div>
-    <div class="divider"></div>
-    <div class="control-group">
+    <div class="tool-group">
+        <span class="tool-label">System</span>
+        <div class="segmented" data-for="staff-assign" title="Ausgewählte Noten einem System fest zuordnen">
+            <button data-v="auto" title="Automatisch nach Trennpunkt">Auto</button>
+            <button data-v="upper" title="Fest ins obere System">Oben</button>
+            <button data-v="lower" title="Fest ins untere System">Unten</button>
+        </div>
+        <select id="staff-assign" hidden>
+            <option value="auto">Auto</option>
+            <option value="upper">Oben</option>
+            <option value="lower">Unten</option>
+        </select>
+    </div>
+    <div class="tool-group">
+        <button id="chord-btn" title="Mehrere Töne auf denselben Schlag setzen">Akkord</button>
+        <button id="next-beat-btn" title="Schreib-Cursor einen Notenwert weiter">➡ Weiter</button>
+        <button id="add-rest-btn" title="Pause am Schreib-Cursor einfügen">+ Pause</button>
+    </div>
+    <div class="tool-group">
         <select id="transpose-select" title="Ausgewählte Noten transponieren">
             <option value="">↕ Transponieren…</option>
             <option value="12">+1 Oktave</option>
@@ -231,12 +340,11 @@
             <option value="-12">−1 Oktave</option>
         </select>
     </div>
+    <div class="tool-group">
+        <button id="undo-btn" class="icon-btn" title="Rückgängig (Strg+Z)" aria-label="Rückgängig" disabled>↶</button>
+        <button id="redo-btn" class="icon-btn" title="Wiederholen (Strg+Y)" aria-label="Wiederholen" disabled>↷</button>
+    </div>
     <span id="selection-badge" class="badge">0 ausgewählt</span>
-</div>
-
-<div class="hint">
-    <span>💡 <b>Auswahl & Drag'n'Drop:</b> Klick auf Note = wählen | <b>Shift+Klick</b> oder <b>Rahmen ziehen</b> = Mehrfachauswahl & gemeinsam verschieben | <b>Strg+A</b> = alle | <b>↑/↓</b> = ½ Ton | <b>Shift+↑/↓</b> = Oktave | <b>Alt+Ziehen</b> = in Halbtönen | <b>Entf</b> = löschen</span>
-    <span><b>Leertaste:</b> Start / Stopp</span>
 </div>
 
 <div id="sheet-container">
@@ -312,6 +420,7 @@ const SOUNDS = [
     { id: 'strings',      label: 'Streicher',     group: 'Saiten' },
 ];
 let activeSounds = ['piano'];
+let soundVolumes = Object.fromEntries(SOUNDS.map(x => [x.id, 1])); // 0 … 1 je Instrument
 let soundOctave = 0; // Klang-Oktave: 0, 1 oder 2
 
 function getSelectedSounds() {
@@ -324,7 +433,12 @@ function playTone(midi, durationSec, targetCtx = audioCtx, startTime = null) {
     const bus = targetCtx.createGain();
     bus.gain.value = 1 / Math.sqrt(sounds.length);
     bus.connect(targetCtx.destination);
-    sounds.forEach(sound => playSingleTone(sound, midi, durationSec, targetCtx, startTime, bus));
+    sounds.forEach(sound => {
+        const vol = targetCtx.createGain();
+        vol.gain.value = soundVolumes[sound] ?? 1;
+        vol.connect(bus);
+        playSingleTone(sound, midi, durationSec, targetCtx, startTime, vol);
+    });
 }
 
 function playSingleTone(soundType, midi, durationSec, targetCtx, startTime, output) {
@@ -568,7 +682,16 @@ const KEY_MAP = {
     'g': 67, 'y': 68, 'h': 69, 'u': 70, 'j': 71, 'k': 72, 'o': 73, 'l': 74
 };
 window.addEventListener('keydown', (e) => {
+    if (document.querySelector('dialog[open]')) return; // in Dialogen keine Kürzel
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && !e.altKey && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) {
+        e.preventDefault();
+        if (e.key.toLowerCase() === 'y' || e.shiftKey) redo(); else undo();
+        return;
+    }
+    if (e.key === '?') { e.preventDefault(); openDialog('help-dialog'); return; }
+    if (mod && !['a'].includes(e.key.toLowerCase())) return; // andere Strg-Kürzel dem Browser überlassen
     if (e.code === 'Space') {
         e.preventDefault();
         togglePlayback();
@@ -731,6 +854,42 @@ let dragStartMouse = { x: 0, y: 0 };
 let dragCurrentMouse = { x: 0, y: 0 };
 let dragInitialStates = new Map();
 
+/**
+ * RÜCKGÄNGIG / WIEDERHOLEN
+ * Nach jedem Neuzeichnen wird geprüft, ob sich Noten oder Notensystem geändert haben;
+ * wenn ja, kommt der neue Stand in die Historie. So ist jede Bearbeitung automatisch rückgängig machbar.
+ */
+const undoHistory = { stack: [], index: -1, limit: 200 };
+function snapshotState() { return JSON.stringify({ events, staff: staffConfig }); }
+function recordHistory() {
+    const snap = snapshotState();
+    if (undoHistory.stack[undoHistory.index] === snap) return;
+    undoHistory.stack = undoHistory.stack.slice(0, undoHistory.index + 1);
+    undoHistory.stack.push(snap);
+    if (undoHistory.stack.length > undoHistory.limit) undoHistory.stack.shift();
+    undoHistory.index = undoHistory.stack.length - 1;
+    updateUndoButtons();
+}
+function restoreHistory(i) {
+    if (i < 0 || i >= undoHistory.stack.length) return;
+    if (isPlaying) stopPlayback();
+    undoHistory.index = i;
+    const st = JSON.parse(undoHistory.stack[i]);
+    events = st.events;
+    setStaffConfig(st.staff);
+    selectedIds = new Set([...selectedIds].filter(id => events.some(e => e.id === id)));
+    updateSelectionUI();
+    drawSheet();
+    updateUndoButtons();
+}
+function undo() { restoreHistory(undoHistory.index - 1); }
+function redo() { restoreHistory(undoHistory.index + 1); }
+function updateUndoButtons() {
+    const u = document.getElementById('undo-btn'), r = document.getElementById('redo-btn');
+    if (u) u.disabled = undoHistory.index <= 0;
+    if (r) r.disabled = undoHistory.index >= undoHistory.stack.length - 1;
+}
+
 function drawSheet(playTick = -1) {
     ensureSheetCapacity();
     if (dragMode !== 'move') computeLayout();
@@ -819,6 +978,8 @@ function drawSheet(playTick = -1) {
         ctx.fillRect(rx, ry, rw, rh);
         ctx.strokeRect(rx, ry, rw, rh);
     }
+
+    if (!isPlaying && dragMode !== 'move') recordHistory();
 }
 
 /**
@@ -1211,6 +1372,8 @@ function syncToolbarToSelection() {
     currentAcc = first.acc || 'auto';
     document.getElementById('acc-select').value = currentAcc;
     document.getElementById('staff-assign').value = first.staffManual ? (first.clef === 'bass' ? 'lower' : 'upper') : 'auto';
+    currentVoice = first.voice || 1;
+    document.getElementById('voice-select').value = String(currentVoice);
     refreshToolButtons();
 }
 
@@ -1224,6 +1387,7 @@ function refreshToolButtons() {
     document.getElementById('staccato-btn').classList.toggle('active-tool', currentStaccato);
     document.getElementById('tie-btn').classList.toggle('active-tool', currentTie);
     document.getElementById('chord-btn').classList.toggle('active-tool', chordMode);
+    if (typeof renderSegmented === 'function') renderSegmented();
 }
 
 document.getElementById('mode-note-btn').onclick = () => {
@@ -1336,9 +1500,9 @@ function applyStaffConfigToUI() {
     clefLowerSel.value = staffConfig.lower;
     document.getElementById('split-select').value = String(staffConfig.split);
     const grand = staffConfig.mode === 'grand';
-    clefLowerSel.style.display = grand ? '' : 'none';
-    document.getElementById('split-select').style.display = grand ? '' : 'none';
+    ['clef-lower', 'clef-lower-label', 'split-select', 'split-label'].forEach(id => { document.getElementById(id).hidden = !grand; });
     document.getElementById('staff-assign').disabled = !grand;
+    if (typeof renderSegmented === 'function') renderSegmented();
 }
 function setStaffConfig(cfg) {
     const c = { ...DEFAULT_STAFF, ...(cfg || {}) };
@@ -1402,6 +1566,7 @@ document.getElementById('add-rest-btn').onclick = () => {
  */
 const soundChipsEl = document.getElementById('sound-chips');
 const soundChips = {};
+const soundVolSliders = {};
 [...new Set(SOUNDS.map(x => x.group))].forEach(group => {
     const g = document.createElement('div');
     g.className = 'sound-group';
@@ -1415,8 +1580,22 @@ const soundChips = {};
         b.innerHTML = `<span class="dot"></span>${snd.label}`;
         b.addEventListener('click', () => toggleSound(snd.id));
         b.addEventListener('dblclick', () => setSelectedSounds([snd.id]));
-        g.appendChild(b);
+        // Lautstärke-Regler (nur sichtbar, wenn das Instrument an ist)
+        const vol = document.createElement('input');
+        vol.type = 'range'; vol.min = '0'; vol.max = '100'; vol.step = '5';
+        vol.className = 'vol';
+        vol.setAttribute('aria-label', `Lautstärke ${snd.label}`);
+        vol.addEventListener('input', () => {
+            soundVolumes[snd.id] = vol.value / 100;
+            vol.title = `Lautstärke ${snd.label}: ${vol.value} %`;
+        });
+        vol.addEventListener('change', () => previewSound(snd.id));
+        const wrap = document.createElement('div');
+        wrap.className = 'chip-wrap';
+        wrap.append(b, vol);
+        g.appendChild(wrap);
         soundChips[snd.id] = b;
+        soundVolSliders[snd.id] = vol;
     });
     soundChipsEl.appendChild(g);
 });
@@ -1426,6 +1605,11 @@ function renderSoundChips() {
         const on = activeSounds.includes(id);
         b.classList.toggle('on', on);
         b.setAttribute('aria-pressed', String(on));
+        b.parentElement.classList.toggle('on', on);
+        const vol = soundVolSliders[id];
+        vol.hidden = !on;
+        vol.value = String(Math.round((soundVolumes[id] ?? 1) * 100));
+        vol.title = `Lautstärke: ${vol.value} %`;
         b.title = on
             ? (activeSounds.length > 1 ? 'Klick: ausschalten · Doppelklick: nur dieses Instrument' : 'Mindestens ein Instrument bleibt aktiv')
             : 'Klick: dazuschalten · Doppelklick: nur dieses Instrument';
@@ -1441,7 +1625,7 @@ function renderSoundChips() {
 function previewSound(id) {
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const bus = audioCtx.createGain();
-    bus.gain.value = 0.8;
+    bus.gain.value = 0.8 * (soundVolumes[id] ?? 1);
     bus.connect(audioCtx.destination);
     playSingleTone(id, 72, 0.35, audioCtx, null, bus);
 }
@@ -1467,6 +1651,14 @@ function setSelectedSounds(list) {
     renderSoundChips();
 }
 
+function setSoundVolumes(map) {
+    SOUNDS.forEach(x => {
+        const v = map && typeof map[x.id] === 'number' ? map[x.id] : 1;
+        soundVolumes[x.id] = Math.min(1, Math.max(0, v));
+    });
+    renderSoundChips();
+}
+
 function setSoundOctave(n) {
     soundOctave = [0, 1, 2].includes(n) ? n : 0;
     renderSoundChips();
@@ -1480,6 +1672,72 @@ renderSoundChips();
 document.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
 
 document.getElementById('meter-select').onchange = () => drawSheet();
+
+/**
+ * NOTENWERT-SYMBOLE (selbst gezeichnet, damit sie überall gleich aussehen)
+ */
+function noteIconSvg(ticks) {
+    const hollow = ticks >= 16;
+    const head = `<ellipse cx="6" cy="17" rx="4.3" ry="3.1" transform="rotate(-22 6 17)"
+        fill="${hollow ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="1.6"/>`;
+    const stem = ticks < 32 ? '<line x1="9.9" y1="16" x2="9.9" y2="2.5" stroke="currentColor" stroke-width="1.5"/>' : '';
+    const flags = ticks === 4 ? 1 : ticks === 2 ? 2 : ticks === 1 ? 3 : 0;
+    let f = '';
+    for (let i = 0; i < flags; i++) {
+        const y = 2.5 + i * 4;
+        f += `<path d="M9.9 ${y} q5 3 3.4 8" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+    }
+    return `<svg viewBox="0 0 16 22" aria-hidden="true">${head}${stem}${f}</svg>`;
+}
+document.querySelectorAll('#duration-btns button').forEach(b => {
+    b.innerHTML = noteIconSvg(parseInt(b.dataset.ticks));
+    b.setAttribute('aria-label', b.title);
+});
+
+/**
+ * SEGMENT-SCHALTER: steuern die (versteckten) Auswahlfelder für Vorzeichen, Stimme & System
+ */
+function renderSegmented() {
+    document.querySelectorAll('.segmented[data-for]').forEach(seg => {
+        const sel = document.getElementById(seg.dataset.for);
+        seg.classList.toggle('disabled', sel.disabled);
+        seg.querySelectorAll('button').forEach(b => b.classList.toggle('active-tool', b.dataset.v === sel.value));
+    });
+}
+document.querySelectorAll('.segmented[data-for]').forEach(seg => {
+    const sel = document.getElementById(seg.dataset.for);
+    seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        if (sel.disabled) return;
+        sel.value = b.dataset.v;
+        sel.dispatchEvent(new Event('change'));
+        renderSegmented();
+    }));
+});
+
+/**
+ * DATEI-MENÜ
+ */
+const fileMenuBtn = document.getElementById('file-menu-btn');
+const fileMenuItems = document.getElementById('file-menu-items');
+function setFileMenu(open) {
+    fileMenuItems.hidden = !open;
+    fileMenuBtn.setAttribute('aria-expanded', String(open));
+}
+fileMenuBtn.addEventListener('click', () => setFileMenu(fileMenuItems.hidden));
+fileMenuItems.addEventListener('click', e => { if (e.target.closest('button')) setFileMenu(false); });
+document.addEventListener('click', e => { if (!e.target.closest('#file-menu')) setFileMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setFileMenu(false); });
+
+/**
+ * DIALOGE: Notensystem & Hilfe
+ */
+function openDialog(id) { setFileMenu(false); document.getElementById(id).showModal(); }
+document.getElementById('staff-btn').onclick = () => openDialog('staff-dialog');
+document.getElementById('help-btn').onclick = () => openDialog('help-dialog');
+document.querySelectorAll('dialog.dlg').forEach(d => {
+    d.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => d.close()));
+    d.addEventListener('click', e => { if (e.target === d) d.close(); }); // Klick auf den Hintergrund
+});
 
 /**
  * 7. ABSPIELEN (INKL. STACCATO & HALTEBÖGEN) & WAV EXPORT
@@ -1518,7 +1776,7 @@ function startPlayback() {
     if (events.length === 0) return;
     if (audioCtx.state === 'suspended') audioCtx.resume();
     isPlaying = true;
-    document.getElementById('play-btn').textContent = '⏹ Stopp (Leertaste)';
+    document.getElementById('play-btn').textContent = '⏹ Stopp';
 
     const bpm = parseInt(document.getElementById('bpm-input').value) || 120;
     const { notes, secPerTick } = buildPlayableNotes(bpm);
@@ -1549,12 +1807,15 @@ function stopPlayback() {
     cancelAnimationFrame(playRaf);
     scheduledNodes.forEach(n => { try { n.stop(); } catch(e){} });
     scheduledNodes = [];
-    document.getElementById('play-btn').textContent = '▶ Start (Leertaste)';
+    document.getElementById('play-btn').textContent = '▶ Abspielen';
     drawSheet(-1);
 }
 
 document.getElementById('play-btn').onclick = togglePlayback;
+document.getElementById('undo-btn').onclick = undo;
+document.getElementById('redo-btn').onclick = redo;
 document.getElementById('clear-btn').onclick = () => {
+    if (events.length && !confirm(`Alle ${events.length} Noten und Pausen löschen?\n\nDas lässt sich mit Strg+Z rückgängig machen.`)) return;
     stopPlayback();
     events = [];
     selectedIds.clear();
@@ -1575,6 +1836,7 @@ document.getElementById('save-json-btn').onclick = () => {
 
         meter: document.getElementById('meter-select').value,
         octave: soundOctave,
+        soundVolumes: soundVolumes,
         staff: staffConfig,
         events: events
     };
@@ -1599,6 +1861,7 @@ document.getElementById('file-input').onchange = (e) => {
             const loadedSounds = Array.isArray(data.sounds) ? data.sounds : (data.sound ? [data.sound] : null);
             if (loadedSounds) setSelectedSounds(loadedSounds);
             setSoundOctave(data.octave);
+            setSoundVolumes(data.soundVolumes);
             // Taktart: v5/v6 speichern 'meter', v4 speichert 'timeSig'
             const meterSelect = document.getElementById('meter-select');
             const meter = data.meter || data.timeSig;
@@ -1665,6 +1928,7 @@ document.getElementById('export-audio-btn').onclick = async () => {
     if (events.length === 0) return alert('Das Notenblatt ist leer!');
     const btn = document.getElementById('export-audio-btn');
     btn.textContent = '⏳ Rendere...';
+    fileMenuBtn.textContent = '⏳ Exportiere…';
 
     const bpm = parseInt(document.getElementById('bpm-input').value) || 120;
     const { notes, secPerTick } = buildPlayableNotes(bpm);
@@ -1681,7 +1945,8 @@ document.getElementById('export-audio-btn').onclick = async () => {
     a.href = URL.createObjectURL(wav);
     a.download = 'mein-song.wav';
     a.click();
-    btn.textContent = '⬇ WAV Export';
+    btn.textContent = '⬇ Als WAV exportieren';
+    fileMenuBtn.textContent = '📁 Datei ▾';
 };
 
 function audioBufferToWav(buffer) {
