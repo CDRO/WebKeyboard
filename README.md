@@ -2,7 +2,9 @@
 
 Ein Keyboard mit 72 Tasten (C2–B7) und Noteneditor, der komplett im Browser läuft. Alles steckt in einer einzigen HTML-Datei, ohne Installation, Server oder Abhängigkeiten.
 
-**Starten:** `index.html` im Browser öffnen (Chrome, Edge, Firefox oder Safari).
+**▶ Direkt im Browser ausprobieren: https://cdro.github.io/WebKeyboard/**
+
+Alternativ `index.html` herunterladen und lokal im Browser öffnen (Chrome, Edge, Firefox oder Safari).
 
 ## Funktionen
 
